@@ -3,24 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Turtle Geometry · Motion &amp; Angles</title>
+<title>Turtle Geometry · Figures in Motion</title>
 <style>
 :root{color-scheme:light;--ink:#24394a;--muted:#647b8d;--blue:#197eaf;--blue-pale:#dfedf5;--line:#d8e3e9;--amber:#c87921;--green:#27845c;--paper:#f3f6f8}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9bd6f3;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
-.shell{max-width:1480px;margin:auto;padding:20px 25px 28px;display:grid;gap:15px}header{display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:25px;letter-spacing:-.03em;margin:0;font-weight:780}header p{margin:3px 0 0;color:var(--muted);font-size:13px}.mode{border:1px solid #b5d7e8;background:#e7f2f8;border-radius:30px;padding:8px 14px;font-size:12px;font-weight:750;color:#386785;white-space:nowrap}.views{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:15px}.view{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #18334a0a;min-width:0}.view-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px;border-bottom:1px solid #e8eef2}.view-head strong{font-size:14px}.view-head span{font-size:11px;color:var(--muted);text-align:right}.canvas-box{height:clamp(330px,38vw,475px);position:relative}.canvas-box canvas{width:100%;height:100%;display:block}.corner-note{position:absolute;bottom:11px;left:12px;background:#ffffffd9;border:1px solid #ffffffb0;padding:6px 9px;border-radius:8px;color:#577184;font-size:11px;pointer-events:none}.playboard{background:white;border:1px solid var(--line);border-radius:16px;padding:17px 19px;display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,.85fr);gap:21px;box-shadow:0 3px 12px #18334a0a}.eyebrow{text-transform:uppercase;color:#657f93;font-weight:800;letter-spacing:.09em;font-size:11px}.phase-heading{font-size:21px;font-weight:780;letter-spacing:-.025em;margin:5px 0 6px}.description{color:#536e81;font-size:13px;line-height:1.55;margin:0;min-height:38px}.metric{border:1px solid #e2ebef;border-radius:13px;padding:15px 18px;background:#fafcfd;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.metric .big{font-size:clamp(37px,4.5vw,56px);font-weight:790;letter-spacing:-.04em;color:var(--amber);line-height:1.12;font-variant-numeric:tabular-nums}.metric.move .big{color:var(--blue)}.metric .denominator{font-size:13px;color:#718798;margin-top:5px;font-weight:700}.metric .metric-note{color:#6b8292;font-size:11px;max-width:130px;line-height:1.6;text-align:right}.metric .small-title{font-size:11px;color:#668094;text-transform:uppercase;letter-spacing:.055em;font-weight:750}.controls{display:grid;gap:12px;padding-top:14px}.buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.button{border:1px solid #cddce5;background:white;color:#3b657e;padding:10px 14px;border-radius:10px;font-weight:730;font-size:13px;min-height:42px}.button.primary{background:#197eaf;color:#fff;border-color:#197eaf}.button:hover:not(:disabled){filter:brightness(.96)}.timeline{display:flex;align-items:center;gap:11px}.timeline input{flex:1;min-width:0;accent-color:#197eaf}.time{font-size:12px;color:#688095;font-variant-numeric:tabular-nums;min-width:78px;text-align:right}.settings{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.checkbox{display:flex;align-items:center;gap:7px;font-size:12px;color:#60788a}.checkbox input{accent-color:#197eaf;width:16px;height:16px;margin:0}.speed{font-size:12px;color:#5f798d;display:flex;gap:6px;align-items:center}.speed select{background:#fafcfe;border:1px solid #cfdde6;border-radius:7px;color:#36576b;padding:5px 7px}.sequence{display:flex;gap:6px;align-items:center;margin-top:12px;flex-wrap:wrap}.step{font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;color:#647f91;border:1px solid #dce6ec;background:#f7fafb;border-radius:7px;padding:7px 9px}.step.past{background:#dfeef7;border-color:#b9d9e8;color:#2278a6}.step.active{background:#fff0da;border-color:#e4bd84;color:#a85f12}.legend{display:flex;gap:15px;flex-wrap:wrap;padding:0 2px;color:#718497;font-size:11px}.legend b{width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:5px}.muted{color:#697f90}
-@media(max-width:860px){.shell{padding:10px;gap:10px}.views,.playboard{grid-template-columns:1fr}.canvas-box{height:320px}.playboard{padding:14px}.mode{display:none}.metric{grid-template-columns:1fr auto}}@media(max-width:500px){.canvas-box{height:280px}.view-head{padding:9px 11px}.button{padding:9px 12px}.phase-heading{font-size:18px}.shell{padding:7px}}
+.shell{max-width:1480px;margin:auto;padding:20px 25px 28px;display:grid;gap:15px}header{display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:25px;letter-spacing:-.03em;margin:0;font-weight:780}header p{margin:3px 0 0;color:var(--muted);font-size:13px}.mode{border:1px solid #b5d7e8;background:#e7f2f8;border-radius:30px;padding:8px 14px;font-size:12px;font-weight:750;color:#386785;white-space:nowrap}.views{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:15px}.view{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #18334a0a;min-width:0}.view-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px;border-bottom:1px solid #e8eef2}.view-head strong{font-size:14px}.view-head span{font-size:11px;color:var(--muted);text-align:right}.canvas-box{height:clamp(330px,38vw,475px);position:relative}.canvas-box canvas{width:100%;height:100%;display:block}.corner-note{position:absolute;bottom:11px;left:12px;background:#ffffffd9;border:1px solid #ffffffb0;padding:6px 9px;border-radius:8px;color:#577184;font-size:11px;pointer-events:none}.playboard{background:white;border:1px solid var(--line);border-radius:16px;padding:17px 19px;display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,.85fr);gap:21px;box-shadow:0 3px 12px #18334a0a}.eyebrow{text-transform:uppercase;color:#657f93;font-weight:800;letter-spacing:.09em;font-size:11px}.phase-heading{font-size:21px;font-weight:780;letter-spacing:-.025em;margin:5px 0 6px}.description{color:#536e81;font-size:13px;line-height:1.55;margin:0;min-height:38px}.metric{border:1px solid #e2ebef;border-radius:13px;padding:15px 18px;background:#fafcfd;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.metric .big{font-size:clamp(37px,4.5vw,56px);font-weight:790;letter-spacing:-.04em;color:var(--amber);line-height:1.12;font-variant-numeric:tabular-nums}.metric.move .big{color:var(--blue)}.metric .denominator{font-size:13px;color:#718798;margin-top:5px;font-weight:700}.metric .metric-note{color:#6b8292;font-size:11px;max-width:130px;line-height:1.6;text-align:right}.metric .small-title{font-size:11px;color:#668094;text-transform:uppercase;letter-spacing:.055em;font-weight:750}.controls{display:grid;gap:12px;padding-top:14px}.buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.button{border:1px solid #cddce5;background:white;color:#3b657e;padding:10px 14px;border-radius:10px;font-weight:730;font-size:13px;min-height:42px}.button.primary{background:#197eaf;color:#fff;border-color:#197eaf}.button:hover:not(:disabled){filter:brightness(.96)}.timeline{display:flex;align-items:center;gap:11px}.timeline input{flex:1;min-width:0;accent-color:#197eaf}.time{font-size:12px;color:#688095;font-variant-numeric:tabular-nums;min-width:78px;text-align:right}.settings{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.checkbox{display:flex;align-items:center;gap:7px;font-size:12px;color:#60788a}.checkbox input{accent-color:#197eaf;width:16px;height:16px;margin:0}.speed{font-size:12px;color:#5f798d;display:flex;gap:6px;align-items:center}.speed select{background:#fafcfe;border:1px solid #cfdde6;border-radius:7px;color:#36576b;padding:5px 7px}.sequence{display:flex;gap:6px;align-items:center;margin-top:12px;flex-wrap:wrap}.step{font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;color:#647f91;border:1px solid #dce6ec;background:#f7fafb;border-radius:7px;padding:7px 9px}.step.past{background:#dfeef7;border-color:#b9d9e8;color:#2278a6}.step.active{background:#fff0da;border-color:#e4bd84;color:#a85f12}.legend{display:flex;gap:15px;flex-wrap:wrap;padding:0 2px;color:#718497;font-size:11px}.legend b{width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:5px}.muted{color:#697f90}.figure-picker{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:750;color:#4a6b82}.figure-picker select{max-width:245px;border:1px solid #c7dae4;background:#fff;color:#254b62;border-radius:9px;padding:9px 12px;font-weight:700}.header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:11px;justify-content:flex-end}.figure-note{font-size:12px;color:#657e90;margin:6px 0 0;line-height:1.4}
+@media(max-width:860px){.shell{padding:10px;gap:10px}.views,.playboard{grid-template-columns:1fr}.canvas-box{height:320px}.playboard{padding:14px}.mode{display:none}.header-actions{justify-content:flex-start}.figure-picker select{max-width:220px}.metric{grid-template-columns:1fr auto}}@media(max-width:500px){.canvas-box{height:280px}.view-head{padding:9px 11px}.button{padding:9px 12px}.phase-heading{font-size:18px}.shell{padding:7px}}
 </style>
 </head>
 <body>
 <main class="shell">
-<header><div><h1>Turtle Geometry</h1><p>Experience distance and turning angles by moving through a diagram.</p></div><div class="mode">Animation mode · Parallel lines &amp; transversal</div></header>
+<header><div><h1>Turtle Geometry</h1><p>Experience distance and turning angles by moving through a diagram.</p></div><div class="header-actions"><label class="figure-picker" for="figure">Figure <select id="figure" aria-label="Choose a geometry figure">
+<option value="parallel">Parallel lines + transversal</option>
+<option value="segment">Line segment</option>
+<option value="ray">Ray</option>
+<option value="line">Line</option>
+<option value="acute">Two segments · 45° turn</option>
+<option value="rightAngle">Right angle</option>
+<option value="perpendicular">Perpendicular lines</option>
+<option value="triangle">Equilateral triangle</option>
+<option value="square">Square</option>
+<option value="rectangle">Rectangle</option>
+<option value="hexagon">Regular hexagon</option>
+</select></label><div class="mode">Animation mode</div></div></header>
 <section class="views" aria-label="Synchronized overhead and perspective diagrams">
 <article class="view"><div class="view-head"><strong>Overhead diagram</strong><span>Segment lengths, directions, and angle sectors</span></div><div class="canvas-box"><canvas id="map" aria-label="Overhead parallel lines and transversal with a turtle traveling along S A B E"></canvas><div class="corner-note">The angle sector grows as the turtle turns.</div></div></article>
 <article class="view"><div class="view-head"><strong>From the turtle</strong><span>Same diagram on the ground, seen in perspective</span></div><div class="canvas-box"><canvas id="world" aria-label="Turtle-level three dimensional view of the same ground diagram with point labels"></canvas><div class="corner-note">The lines stay fixed as the camera follows the turtle.</div></div></article>
 </section>
 <section class="playboard">
 <div>
-<div class="eyebrow" id="phaseCounter">Motion 1 of 5</div><div class="phase-heading" id="phaseName">Move from S to A</div><p class="description" id="description">Move along Line 1. Watch the distance increase from 0 to 4 units.</p>
+<div class="eyebrow" id="phaseCounter">Motion 1</div><div class="phase-heading" id="phaseName">Move from S to A</div><p class="description" id="description">Watch how distances and turning angles build a figure.</p><p class="figure-note" id="figureNote"></p>
 <div class="sequence" id="sequence" aria-label="Motion sequence"></div>
 </div>
 <div>
@@ -28,7 +40,7 @@
 <div class="controls">
 <div class="buttons"><button class="button primary" id="play">▶ Play</button><button class="button" id="prev">◀ Previous</button><button class="button" id="next">Next motion ▶</button><button class="button" id="restart">↺ Restart</button></div>
 <div class="timeline"><input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Scrub the route animation"><span class="time" id="time">0:00 / 0:19</span></div>
-<div class="settings"><label class="checkbox"><input type="checkbox" id="pauseAtTurns" checked> Pause before each turn</label><label class="speed">Speed <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+<div class="settings"><label class="checkbox"><input type="checkbox" id="pauseAtTurns"> Pause before each turn</label><label class="speed">Speed <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5" selected>1.5×</option><option value="2">2×</option></select></label></div>
 </div></div>
 </section>
 <div class="legend"><span><b style="background:#197eaf"></b>Distance traveled</span><span><b style="background:#e2a34b"></b>Rotation in progress</span><span><b style="background:#27845c"></b>Aligned with next line</span><span><b style="background:#111"></b>Stopped at intersection</span></div>
@@ -36,18 +48,61 @@
 <script>
 'use strict';
 const $=id=>document.getElementById(id), D=Math.PI/180, TAU=2*Math.PI;
-const turn=37;
-const S={x:-7,y:2},A={x:-3,y:2},B={x:A.x+5*Math.cos(turn*D),y:A.y-5*Math.sin(turn*D)},E={x:B.x+4,y:B.y};
-const phases=[
- {type:'move',from:S,to:A,heading:0,length:4,duration:3.0,name:'Move from S to A',subtitle:'Travel along Line 1',description:'Watch the distance grow from 0 to 4 units while the turtle moves toward intersection A.'},
- {type:'turn',point:A,heading:0,sweep:37,duration:4.0,name:'Turn right at A',subtitle:'37° clockwise',description:'The starting ray stays fixed. Watch the orange angle grow one degree at a time as the turtle turns right toward the transversal.'},
- {type:'move',from:A,to:B,heading:37,length:5,duration:3.6,name:'Move from A to B',subtitle:'Travel along the transversal',description:'The turtle travels 5 units on the transversal, keeping the direction set by the first turn.'},
- {type:'turn',point:B,heading:37,sweep:-37,duration:4.0,name:'Turn left at B',subtitle:'37° counterclockwise',description:'The next turn is the same size but in the opposite direction. The turtle finishes facing parallel to its first movement.'},
- {type:'move',from:B,to:E,heading:0,length:4,duration:3.0,name:'Move from B to E',subtitle:'Travel along Line 2',description:'The turtle continues 4 units along Line 2, facing the same direction it faced on Line 1.'}
-];
-let total=0;for(const p of phases){p.start=total;total+=p.duration;p.end=total;}
-let playhead=0, playing=false, speed=1, pauseAtTurns=true, lastTick=performance.now(),lastPhase=-1;
-let camera={x:S.x,y:S.y,h:0}, seeking=false;
+
+const figureDefinitions={
+ parallel:{label:'Parallel lines + transversal',start:{x:-7,y:2},heading:0,labels:['S','A','B','E'],steps:[['move',4],['turn',37],['move',5],['turn',-37],['move',4]],note:'Opposite 37° turns restore the initial direction. These are rotation angles, not the obtuse angles formed by the segments.'},
+ segment:{label:'Line segment',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'A segment has two endpoints. Watch its length accumulate as the turtle travels from A to B.'},
+ ray:{label:'Ray',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'Ray AB begins at A, passes through B, and continues indefinitely. The turtle travels six units of it.'},
+ line:{label:'Line',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'Line AB extends in both directions. The turtle travels only a six-unit part of the line.'},
+ acute:{label:'Two segments · 45° turn',start:{x:-4,y:-1.6},heading:0,labels:['A','B','C'],steps:[['move',4],['turn',-45],['move',4]],note:'The turtle rotates left 45°. The interior angle ABC between BA and BC is 135°.'},
+ rightAngle:{label:'Right angle',start:{x:-3,y:-2},heading:0,labels:['A','B','C'],steps:[['move',5],['turn',-90],['move',4]],note:'At B, the turtle turns 90° left. The two segments form a right angle.'},
+ perpendicular:{label:'Perpendicular lines',start:{x:-4,y:0},heading:0,labels:['A','P','C'],steps:[['move',4],['turn',-90],['move',4]],note:'Two complete lines cross at P. A 90° turtle turn follows a perpendicular direction.'},
+ triangle:{label:'Equilateral triangle',start:{x:-2.5,y:-1.5},heading:0,labels:['A','B','C','A'],steps:[['move',5],['turn',-120],['move',5],['turn',-120],['move',5]],note:'Each interior angle is 60°, while the turtle turns 120° at each corner it passes.'},
+ square:{label:'Square',start:{x:-2.5,y:-2.5},heading:0,labels:['A','B','C','D','A'],steps:[['move',5],['turn',-90],['move',5],['turn',-90],['move',5],['turn',-90],['move',5]],note:'Four equal sides and four 90° interior angles. Each change of direction is a 90° turn.'},
+ rectangle:{label:'Rectangle',start:{x:-3,y:-2},heading:0,labels:['A','B','C','D','A'],steps:[['move',6],['turn',-90],['move',4],['turn',-90],['move',6],['turn',-90],['move',4]],note:'Opposite sides are equal. The turtle makes three visible 90° turns before completing the rectangle.'},
+ hexagon:{label:'Regular hexagon',start:{x:-2,y:-1.75},heading:0,labels:['A','B','C','D','E','F','A'],steps:[['move',3],['turn',-60],['move',3],['turn',-60],['move',3],['turn',-60],['move',3],['turn',-60],['move',3],['turn',-60],['move',3]],note:'Each interior angle measures 120°, but the turtle turns only 60° at each corner.'}
+};
+let figureKey='parallel',scene,phases=[],total=0,playhead=0,playing=false,speed=1.5,pauseAtTurns=false,lastTick=performance.now(),lastPhase=-1,seeking=false;
+let camera={x:0,y:0,h:0};
+function buildScene(key){
+ const def=figureDefinitions[key];if(!def)throw Error('Unknown figure');
+ let current={...def.start},heading=def.heading,phases=[],points=[{...current}],labels=[{pos:{...current},name:def.labels[0]}],nextIndex=1;
+ for(const [type,value] of def.steps){
+  const name=def.labels[nextIndex-1];
+  if(type==='move'){
+   const p={x:current.x+value*Math.cos(heading*D),y:current.y-value*Math.sin(heading*D)};
+   const newName=def.labels[nextIndex];
+   phases.push({type:'move',from:{...current},to:{...p},heading,length:value,duration:Math.max(1.35,value*.58),name:`Move from ${name} to ${newName}`,subtitle:`Segment ${name}${newName}`,description:`Travel from ${name} to ${newName}. The distance measure increases from 0 to ${value} units.`});
+   current=p;points.push({...p});labels.push({pos:{...p},name:newName});nextIndex++;
+  }else{
+   const left=value<0,direction=left?'left':'right',amount=Math.abs(value);
+   phases.push({type:'turn',point:{...current},heading,sweep:value,duration:Math.max(1.9,amount/33+1),name:`Turn ${direction} at ${name}`,subtitle:`${amount}° ${left?'counterclockwise':'clockwise'}`,description:`The starting ray stays fixed as the turtle turns ${direction}. Watch the sector and angle measure grow from 0° to ${amount}°.`});
+   heading+=value;
+  }
+ }
+ let extras=[];
+ if(key==='line'){extras=[{from:{x:-5,y:0},to:{x:5,y:0},arrows:'both'}];}
+ if(key==='ray'){extras=[{from:{...points[0]},to:{x:points[1].x+2,y:points[1].y},arrows:'end'}];}
+ if(key==='parallel'){
+  const a=points[1],b=points[2],dx=b.x-a.x,dy=b.y-a.y;
+  extras=[{from:{x:-13,y:a.y},to:{x:13,y:a.y}},{from:{x:-13,y:b.y},to:{x:13,y:b.y}},{from:{x:a.x-3*dx,y:a.y-3*dy},to:{x:b.x+3*dx,y:b.y+3*dy}}];
+ }else if(key==='perpendicular'){
+  const p=points[1];extras=[{from:{x:p.x-11,y:p.y},to:{x:p.x+11,y:p.y}},{from:{x:p.x,y:p.y-11},to:{x:p.x,y:p.y+11}}];
+ }
+ const unique=[];for(const l of labels)if(!unique.some(q=>q.name===l.name))unique.push(l);
+ const boundsPoints=[...points,...((key==='line'||key==='ray')?extras.flatMap(e=>[e.from,e.to]):[])],xs=boundsPoints.map(p=>p.x),ys=boundsPoints.map(p=>p.y),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+ let t=0;for(const p of phases){p.start=t;t+=p.duration;p.end=t;}
+ return {key,label:def.label,note:def.note,points,labels:unique,path:points.slice(1).map((to,i)=>({from:points[i],to})),extraLines:extras,bounds:{xmin,xmax,ymin,ymax},start:{...def.start},startHeading:def.heading,phases,total:t};
+}
+function setFigure(key){
+ scene=buildScene(key);figureKey=key;phases=scene.phases;total=scene.total;playhead=0;playing=false;lastPhase=-1;
+ camera={x:scene.start.x,y:scene.start.y,h:scene.startHeading};
+ $('figure').value=key;$('figureNote').textContent=scene.note;$('sequence').replaceChildren();
+ for(let i=0;i<phases.length;i++){const p=phases[i],b=document.createElement('button');b.className='step';b.id=`step${i}`;b.textContent=p.type==='move'?`FORWARD ${p.length}`:`${p.sweep>0?'RIGHT':'LEFT'} ${Math.abs(p.sweep)}°`;b.title=`Show ${p.name}`;b.addEventListener('click',()=>jumpTo(p.start));$('sequence').append(b);}
+ $('map').setAttribute('aria-label',`Overhead diagram of ${scene.label} with labeled points and animated movement`);
+ $('world').setAttribute('aria-label',`Ground perspective view of ${scene.label} with labeled points and animated turtle`);
+ updateUI(atTime(0));
+}
 const clamp=(n,l,h)=>Math.min(h,Math.max(l,n));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const vec=h=>({x:Math.cos(h*D),y:-Math.sin(h*D)});
@@ -73,7 +128,7 @@ function atTime(t){
 function clock(t){return `${Math.floor(t/60)}:${Math.floor(t%60).toString().padStart(2,'0')}`;}
 function updateUI(s){
  const p=s.phase,turning=p.type==='turn';
- $('phaseCounter').textContent=`Motion ${s.idx+1} of 5 · ${p.subtitle}`;
+ $('phaseCounter').textContent=`Motion ${s.idx+1} of ${phases.length} · ${p.subtitle}`;
  $('phaseName').textContent=p.name;$('description').textContent=p.description;
  $('metric').className='metric'+(turning?'':' move');
  $('metricLabel').textContent=turning?'Angle turned so far':'Distance traveled on this segment';
@@ -95,29 +150,40 @@ $('pauseAtTurns').addEventListener('change',e=>pauseAtTurns=e.target.checked);
 $('seek').addEventListener('input',e=>{seeking=true;jumpTo(Number(e.target.value)/1000*total);});
 $('seek').addEventListener('change',()=>{seeking=false;});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();$('play').click();}else if(e.code==='ArrowRight'){e.preventDefault();$('next').click();}else if(e.code==='ArrowLeft'){e.preventDefault();$('prev').click();}});
-for(let i=0;i<phases.length;i++){const b=document.createElement('button');b.className='step';b.id=`step${i}`;b.textContent=phases[i].type==='move'?`FORWARD ${phases[i].length}`:`${phases[i].sweep>0?'RIGHT':'LEFT'} ${Math.abs(phases[i].sweep)}°`;b.title=`Show ${phases[i].name}`;b.addEventListener('click',()=>jumpTo(phases[i].start));$('sequence').append(b);}
+$('figure').addEventListener('change',e=>setFigure(e.target.value));
 function canvas2d(id){const c=$(id),r=c.getBoundingClientRect(),w=Math.max(r.width,1),h=Math.max(r.height,1),d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return {ctx,w,h};}
 function line(ctx,a,b,color,width=2,dash=[]){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();}
 function circle(ctx,p,r,fill,stroke=null,sw=1){ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=sw;ctx.stroke();}}
 function label(ctx,value,x,y,color='#536b7d',size=12,align='center'){ctx.save();ctx.font=`700 ${size}px system-ui`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(value,x,y);ctx.restore();}
-function mapProjection(w,h){const margin=Math.min(51,w*.07),scale=Math.min((w-margin*2)/18.8,(h-margin*2)/10.5);return p=>({x:w/2+p.x*scale,y:h/2-p.y*scale});}
+function mapProjection(w,h){const b=scene.bounds,margin=Math.min(55,w*.075),pad=2.6,spanX=Math.max(6,b.xmax-b.xmin+pad*2),spanY=Math.max(6,b.ymax-b.ymin+pad*2),scale=Math.min((w-2*margin)/spanX,(h-2*margin)/spanY),cx=(b.xmin+b.xmax)/2,cy=(b.ymin+b.ymax)/2;return p=>({x:w/2+(p.x-cx)*scale,y:h/2-(p.y-cy)*scale});}
 function mapSector(ctx,center,start,sweep,r){if(Math.abs(sweep)<.0001)return;ctx.save();ctx.beginPath();ctx.moveTo(center.x,center.y);const samples=Math.max(2,Math.ceil(Math.abs(sweep)/2));for(let i=0;i<=samples;i++){const a=(start+sweep*i/samples)*D;ctx.lineTo(center.x+Math.cos(a)*r,center.y+Math.sin(a)*r);}ctx.closePath();ctx.fillStyle='#e8a74662';ctx.fill();ctx.strokeStyle='#c97c20';ctx.lineWidth=2.3;ctx.stroke();ctx.restore();}
 function arrow(ctx,tip,h,color='#2677a1',length=11){ctx.save();ctx.translate(tip.x,tip.y);ctx.rotate(h*D);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-length,-length*.5);ctx.lineTo(-length,length*.5);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.restore();}
-function drawMap(s){const {ctx,w,h}=canvas2d('map');ctx.clearRect(0,0,w,h);ctx.fillStyle='#fbfdff';ctx.fillRect(0,0,w,h);const at=mapProjection(w,h);for(let x=-14;x<=14;x+=2)line(ctx,at({x,y:-20}),at({x,y:20}),'#eaf0f4',1);for(let y=-10;y<=10;y+=2)line(ctx,at({x:-20,y}),at({x:20,y}),'#eaf0f4',1);
- const solid='#50697b';line(ctx,at({x:-12,y:A.y}),at({x:12,y:A.y}),solid,2.7);line(ctx,at({x:-12,y:B.y}),at({x:12,y:B.y}),solid,2.7);const d={x:B.x-A.x,y:B.y-A.y};line(ctx,at({x:A.x-4*d.x,y:A.y-4*d.y}),at({x:B.x+4*d.x,y:B.y+4*d.y}),solid,2.7);
- label(ctx,'Line 1',at({x:-8.8,y:A.y}).x,at({x:-8.8,y:A.y}).y-12,'#5b7385',12,'left');label(ctx,'Line 2',at({x:-8.8,y:B.y}).x,at({x:-8.8,y:B.y}).y-12,'#5b7385',12,'left');
- for(const [a,b] of [[S,A],[A,B],[B,E]])line(ctx,at(a),at(b),'#c7dce7',7,[8,6]);
- for(const s0 of s.segments){line(ctx,at(s0.from),at(s0.to),'#8cc2dc',8);line(ctx,at(s0.from),at(s0.to),'#197eaf',4);}
- for(const t of s.turns)mapSector(ctx,at(t.point),t.heading,t.sweep,Math.min(45,at({x:1,y:0}).x-at({x:0,y:0}).x)*1.1);
- if(s.phase.type==='turn'){
-   const base=at(s.pos),r=65,starter=screenVec(s.phase.heading),current=screenVec(s.heading);
-   line(ctx,base,{x:base.x+starter.x*r,y:base.y+starter.y*r},'#6b8394',2,[4,5]);
-   const matched=s.progress>=.999;
-   line(ctx,base,{x:base.x+current.x*r,y:base.y+current.y*r},matched?'#27845c':'#dc9439',4);
-   arrow(ctx,{x:base.x+current.x*r,y:base.y+current.y*r},s.heading,matched?'#27845c':'#dc9439',11);
-   label(ctx,`${Math.round(Math.abs(s.phase.sweep)*s.progress)}°`,base.x+62,base.y+(s.phase.sweep>0?48:-39),'#a9681d',20);
+
+function pointLabelPosition(p,at){const b=scene.bounds,cx=(b.xmin+b.xmax)/2,cy=(b.ymin+b.ymax)/2,dx=p.x-cx,dy=p.y-cy,v=Math.hypot(dx,dy)||1,q=at(p);return {x:q.x+15*dx/v+(Math.abs(dx)<.1?0:dx>0?2:-2),y:q.y-15*dy/v+(Math.abs(dy)<.1?-15:0)};}
+function drawMap(s){const {ctx,w,h}=canvas2d('map');ctx.clearRect(0,0,w,h);ctx.fillStyle='#fbfdff';ctx.fillRect(0,0,w,h);const at=mapProjection(w,h),b=scene.bounds;
+ const left=b.xmin-15,right=b.xmax+15,bottom=b.ymin-15,top=b.ymax+15;
+ for(let x=Math.floor(left/2)*2;x<=right;x+=2)line(ctx,at({x,y:bottom}),at({x,y:top}),'#eaf0f4',1);
+ for(let y=Math.floor(bottom/2)*2;y<=top;y+=2)line(ctx,at({x:left,y}),at({x:right,y}),'#eaf0f4',1);
+ for(const e of scene.extraLines){const a=at(e.from),b=at(e.to);line(ctx,a,b,'#526a7b',2.8);if(e.arrows){const h=Math.atan2(b.y-a.y,b.x-a.x)/D;arrow(ctx,b,h,'#526a7b',11);if(e.arrows==='both')arrow(ctx,a,h+180,'#526a7b',11);}}
+ if(scene.key==='parallel'){
+  label(ctx,'Line 1',at({x:b.xmin-1.7,y:scene.points[1].y}).x,at({x:b.xmin-1.7,y:scene.points[1].y}).y-13,'#60798a',12,'left');
+  label(ctx,'Line 2',at({x:b.xmin-1.7,y:scene.points[2].y}).x,at({x:b.xmin-1.7,y:scene.points[2].y}).y-13,'#60798a',12,'left');
  }
- for(const [p,name] of [[S,'S'],[A,'A'],[B,'B'],[E,'E']]){const q=at(p),onPoint=s.phase.type==='turn'&&Math.hypot(p.x-s.pos.x,p.y-s.pos.y)<.01;circle(ctx,q,onPoint?6:4,onPoint?(s.progress>=.999?'#27845c':'#111'):'#fff',onPoint?'#111':'#6d8998',2);label(ctx,name,q.x+(name==='S'?-12:name==='E'?13:0),q.y-14);}
+ for(const edge of scene.path)line(ctx,at(edge.from),at(edge.to),'#c7dce7',7,[8,6]);
+ for(const sg of s.segments){line(ctx,at(sg.from),at(sg.to),'#8cc2dc',8);line(ctx,at(sg.from),at(sg.to),'#197eaf',4);}
+ for(const t of s.turns)mapSector(ctx,at(t.point),t.heading,t.sweep,Math.min(45,Math.abs(at({x:1,y:0}).x-at({x:0,y:0}).x))*1.1);
+ if(s.phase.type==='turn'){
+  const base=at(s.pos),r=65,starter=screenVec(s.phase.heading),current=screenVec(s.heading);
+  line(ctx,base,{x:base.x+starter.x*r,y:base.y+starter.y*r},'#6b8394',2,[4,5]);
+  const matched=s.progress>=.999;
+  line(ctx,base,{x:base.x+current.x*r,y:base.y+current.y*r},matched?'#27845c':'#dc9439',4);
+  arrow(ctx,{x:base.x+current.x*r,y:base.y+current.y*r},s.heading,matched?'#27845c':'#dc9439',11);
+  label(ctx,`${Math.round(Math.abs(s.phase.sweep)*s.progress)}°`,base.x+60,base.y+(s.phase.sweep>0?45:-38),'#a9681d',20);
+ }
+ for(const item of scene.labels){const p=item.pos,name=item.name,q=at(p),onPoint=s.phase.type==='turn'&&Math.hypot(p.x-s.pos.x,p.y-s.pos.y)<.02;
+  circle(ctx,q,onPoint?6:4,onPoint?(s.progress>=.999?'#27845c':'#111'):'#fff',onPoint?'#111':'#6d8998',2);
+  const l=pointLabelPosition(p,at);label(ctx,name,l.x,l.y,'#526a7d',13);
+ }
  const q=at(s.pos),fv=screenVec(s.heading);circle(ctx,q,11,'#e4f4e5','#337d56',2);line(ctx,q,{x:q.x+fv.x*24,y:q.y+fv.y*24},'#237bb3',4);arrow(ctx,{x:q.x+fv.x*29,y:q.y+fv.y*29},s.heading,'#237bb3',12);circle(ctx,q,3,'#286e48');
 }
 function cameraPose(w,h,s,dt){const f=1-Math.exp(-dt*5);camera.x+=f*(s.pos.x-camera.x);camera.y+=f*(s.pos.y-camera.y);camera.h+=f*signed(s.heading-camera.h);const a=camera.h*D,forward={x:Math.cos(a),y:-Math.sin(a)},right={x:-Math.sin(a),y:-Math.cos(a)},pos={x:camera.x-3.5*forward.x,y:camera.y-3.5*forward.y,z:2.05},tilt=.2,focal=h/(2*Math.tan(61*D/2));
@@ -133,31 +199,30 @@ function drawWorld(s,dt){const {ctx,w,h}=canvas2d('world');ctx.clearRect(0,0,w,h
  const sky=ctx.createLinearGradient(0,0,0,Math.max(1,hor));sky.addColorStop(0,'#c6e7f8');sky.addColorStop(1,'#eff8f8');ctx.fillStyle=sky;ctx.fillRect(0,0,w,Math.max(0,hor));ctx.fillStyle='#e4e9d9';ctx.fillRect(0,Math.max(0,hor),w,h);line(ctx,{x:0,y:hor},{x:w,y:hor},'#bfd2ce',1);
  for(let x=-28;x<=28;x+=2)worldLine(ctx,cam,{x,y:-28,z:.01},{x,y:28,z:.01},'#b5c6b775',1);
  for(let y=-28;y<=28;y+=2)worldLine(ctx,cam,{x:-28,y,z:.01},{x:28,y,z:.01},'#b5c6b775',1);
- const solid='#4c6475',delta={x:B.x-A.x,y:B.y-A.y};
- worldLine(ctx,cam,{x:-13,y:A.y,z:.03},{x:13,y:A.y,z:.03},solid,3.3);
- worldLine(ctx,cam,{x:-13,y:B.y,z:.03},{x:13,y:B.y,z:.03},solid,3.3);
- worldLine(ctx,cam,{x:A.x-4*delta.x,y:A.y-4*delta.y,z:.03},{x:B.x+4*delta.x,y:B.y+4*delta.y,z:.03},solid,3.3);
- for(const [p,q] of [[S,A],[A,B],[B,E]])worldLine(ctx,cam,{...p,z:.047},{...q,z:.047},'#c6dfe8',3.2,[10,7]);
- for(const sg of s.segments){worldLine(ctx,cam,{...sg.from,z:.06},{...sg.to,z:.06},'#8fc8df',7);worldLine(ctx,cam,{...sg.from,z:.07},{...sg.to,z:.07},'#197eaf',3.5);}
- for(const t of s.turns)worldSector(ctx,cam,t);
- if(s.phase.type==='turn'){
-  const f0=vec(s.phase.heading),f1=vec(s.heading),at=s.pos,matched=s.progress>=.999;
-  worldLine(ctx,cam,{...at,z:.09},{x:at.x+f0.x*2,y:at.y+f0.y*2,z:.09},'#8d9ca7',2,[4,4]);
-  worldLine(ctx,cam,{...at,z:.11},{x:at.x+f1.x*2,y:at.y+f1.y*2,z:.11},matched?'#27845c':'#df9230',5);
- }
- for(const [p,n] of [[S,'S'],[A,'A'],[B,'B'],[E,'E']])worldLabel(ctx,cam,p,n,s.phase.type==='turn'&&Math.hypot(p.x-s.pos.x,p.y-s.pos.y)<.01,s.progress>=.999);
+
+const solid='#4c6475';
+for(const e of scene.extraLines){worldLine(ctx,cam,{...e.from,z:.03},{...e.to,z:.03},solid,3.3);if(e.arrows){const a=cam.project({...e.from,z:.08}),b=cam.project({...e.to,z:.08});if(a&&b){const h=Math.atan2(b.y-a.y,b.x-a.x)/D;arrow(ctx,b,h,solid,10);if(e.arrows==='both')arrow(ctx,a,h+180,solid,10);}}}
+for(const edge of scene.path)worldLine(ctx,cam,{...edge.from,z:.047},{...edge.to,z:.047},'#c6dfe8',3.2,[10,7]);
+for(const sg of s.segments){worldLine(ctx,cam,{...sg.from,z:.06},{...sg.to,z:.06},'#8fc8df',7);worldLine(ctx,cam,{...sg.from,z:.07},{...sg.to,z:.07},'#197eaf',3.5);}
+for(const t of s.turns)worldSector(ctx,cam,t);
+if(s.phase.type==='turn'){
+ const f0=vec(s.phase.heading),f1=vec(s.heading),p=s.pos,matched=s.progress>=.999;
+ worldLine(ctx,cam,{...p,z:.09},{x:p.x+f0.x*2,y:p.y+f0.y*2,z:.09},'#8d9ca7',2,[4,4]);
+ worldLine(ctx,cam,{...p,z:.11},{x:p.x+f1.x*2,y:p.y+f1.y*2,z:.11},matched?'#27845c':'#df9230',5);
+}
+for(const item of scene.labels)worldLabel(ctx,cam,item.pos,item.name,s.phase.type==='turn'&&Math.hypot(item.pos.x-s.pos.x,item.pos.y-s.pos.y)<.02,s.progress>=.999);
  // Turtle viewed from behind; its camera follows heading to keep the moving world legible.
  const base=cam.project({...s.pos,z:.03});if(base){ctx.save();ctx.translate(base.x,base.y);ctx.fillStyle='#35514233';ctx.beginPath();ctx.ellipse(0,4,28,10,0,0,TAU);ctx.fill();ctx.fillStyle='#69b453';ctx.strokeStyle='#346a48';ctx.lineWidth=2;for(const px of [-23,23])for(const py of [-10,9]){ctx.beginPath();ctx.ellipse(px,py,9,6,0,0,TAU);ctx.fill();ctx.stroke();}ctx.beginPath();ctx.ellipse(0,-28,11,12,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#92c75e';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,-12,26,20,0,0,TAU);ctx.fill();ctx.stroke();ctx.strokeStyle='#739946';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-15,-19);ctx.lineTo(0,-27);ctx.lineTo(15,-19);ctx.lineTo(18,-6);ctx.lineTo(0,4);ctx.lineTo(-18,-6);ctx.closePath();ctx.stroke();ctx.restore();}
  const cx=w-30,cy=34;circle(ctx,{x:cx,y:cy},22,'#ffffffe9','#c9dbe3',1);const compass=180-camera.h;arrow(ctx,{x:cx+13*Math.cos(compass*D),y:cy+13*Math.sin(compass*D)},compass,'#c87826',9);label(ctx,'N',cx,cy+33,'#54748a',10);
 }
 function tick(now){const dt=clamp((now-lastTick)/1000,0,.07);lastTick=now;
  if(playing){const old=playhead;playhead=Math.min(total,playhead+dt*speed);
-   if(pauseAtTurns){for(const i of [1,3]){const b=phases[i].start;if(old<b-1e-6&&playhead>=b-1e-6){playhead=b;playing=false;break;}}}
+   if(pauseAtTurns){for(const phase of phases){if(phase.type!=='turn')continue;const b=phase.start;if(old<b-1e-6&&playhead>=b-1e-6){playhead=b;playing=false;break;}}}
    if(playhead>=total)playing=false;
  }
  const s=atTime(playhead);if(s.idx!==lastPhase||playing)updateUI(s);else if(!playing&&Math.abs(Number($('seek').value)/1000*total-playhead)>.02)updateUI(s);
  drawMap(s);drawWorld(s,dt);lastPhase=s.idx;requestAnimationFrame(tick);
 }
-updateUI(atTime(0));requestAnimationFrame(tick);
+setFigure(figureKey);requestAnimationFrame(tick);
 </script>
 </body></html>
