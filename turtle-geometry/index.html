@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Turtle Geometry · Inside Angles</title>
+<title>Geometry in Motion · Robot Explorer</title>
 <style>
 :root{color-scheme:light;--ink:#24394a;--muted:#647b8d;--blue:#197eaf;--blue-pale:#dfedf5;--line:#d8e3e9;--amber:#c87921;--green:#27845c;--paper:#f3f6f8}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9bd6f3;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
 .shell{max-width:1480px;margin:auto;padding:20px 25px 28px;display:grid;gap:15px}header{display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:25px;letter-spacing:-.03em;margin:0;font-weight:780}header p{margin:3px 0 0;color:var(--muted);font-size:13px}.mode{border:1px solid #b5d7e8;background:#e7f2f8;border-radius:30px;padding:8px 14px;font-size:12px;font-weight:750;color:#386785;white-space:nowrap}.views{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:15px}.view{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #18334a0a;min-width:0}.view-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px;border-bottom:1px solid #e8eef2}.view-head strong{font-size:14px}.view-head span{font-size:11px;color:var(--muted);text-align:right}.canvas-box{height:clamp(330px,38vw,475px);position:relative}.canvas-box canvas{width:100%;height:100%;display:block}.corner-note{position:absolute;bottom:11px;left:12px;background:#ffffffd9;border:1px solid #ffffffb0;padding:6px 9px;border-radius:8px;color:#577184;font-size:11px;pointer-events:none}.playboard{background:white;border:1px solid var(--line);border-radius:16px;padding:17px 19px;display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,.85fr);gap:21px;box-shadow:0 3px 12px #18334a0a}.eyebrow{text-transform:uppercase;color:#657f93;font-weight:800;letter-spacing:.09em;font-size:11px}.phase-heading{font-size:21px;font-weight:780;letter-spacing:-.025em;margin:5px 0 6px}.description{color:#536e81;font-size:13px;line-height:1.55;margin:0;min-height:38px}.metric{border:1px solid #e2ebef;border-radius:13px;padding:15px 18px;background:#fafcfd;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.metric .big{font-size:clamp(37px,4.5vw,56px);font-weight:790;letter-spacing:-.04em;color:var(--amber);line-height:1.12;font-variant-numeric:tabular-nums}.metric.move .big{color:var(--blue)}.metric.interior .big{color:#148782}.metric .denominator{font-size:13px;color:#718798;margin-top:5px;font-weight:700}.metric .metric-note{color:#6b8292;font-size:11px;max-width:130px;line-height:1.6;text-align:right}.metric .small-title{font-size:11px;color:#668094;text-transform:uppercase;letter-spacing:.055em;font-weight:750}.controls{display:grid;gap:12px;padding-top:14px}.buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.button{border:1px solid #cddce5;background:white;color:#3b657e;padding:10px 14px;border-radius:10px;font-weight:730;font-size:13px;min-height:42px}.button.primary{background:#197eaf;color:#fff;border-color:#197eaf}.button:hover:not(:disabled){filter:brightness(.96)}.timeline{display:flex;align-items:center;gap:11px}.timeline input{flex:1;min-width:0;accent-color:#197eaf}.time{font-size:12px;color:#688095;font-variant-numeric:tabular-nums;min-width:78px;text-align:right}.settings{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.checkbox{display:flex;align-items:center;gap:7px;font-size:12px;color:#60788a}.checkbox input{accent-color:#197eaf;width:16px;height:16px;margin:0}.speed{font-size:12px;color:#5f798d;display:flex;gap:6px;align-items:center}.speed select{background:#fafcfe;border:1px solid #cfdde6;border-radius:7px;color:#36576b;padding:5px 7px}.sequence{display:flex;gap:6px;align-items:center;margin-top:12px;flex-wrap:wrap}.step{font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;color:#647f91;border:1px solid #dce6ec;background:#f7fafb;border-radius:7px;padding:7px 9px}.step.past{background:#dfeef7;border-color:#b9d9e8;color:#2278a6}.step.active{background:#fff0da;border-color:#e4bd84;color:#a85f12}.legend{display:flex;gap:15px;flex-wrap:wrap;padding:0 2px;color:#718497;font-size:11px}.legend b{width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:5px}.muted{color:#697f90}.figure-picker{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:750;color:#4a6b82}.figure-picker select{max-width:245px;border:1px solid #c7dae4;background:#fff;color:#254b62;border-radius:9px;padding:9px 12px;font-weight:700}.header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:11px;justify-content:flex-end}.angle-picker{font-size:12px;color:#496b82;font-weight:700;display:inline-flex;align-items:center;gap:7px}.angle-picker select{background:#fff;border:1px solid #c7dae4;border-radius:8px;color:#254b62;padding:6px 9px;font-weight:700}.figure-note{font-size:12px;color:#657e90;margin:6px 0 0;line-height:1.4}
-@media(max-width:860px){.shell{padding:10px;gap:10px}.views,.playboard{grid-template-columns:1fr}.canvas-box{height:320px}.playboard{padding:14px}.mode{display:none}.header-actions{justify-content:flex-start}.figure-picker select{max-width:220px}.metric{grid-template-columns:1fr auto}}@media(max-width:500px){.canvas-box{height:280px}.view-head{padding:9px 11px}.button{padding:9px 12px}.phase-heading{font-size:18px}.shell{padding:7px}}
+@media(max-width:860px){.shell{padding:10px;gap:10px}.views,.playboard{grid-template-columns:1fr}.canvas-box{height:320px}.playboard{padding:14px}.mode{display:none}.header-actions{justify-content:flex-start}.figure-picker select{max-width:220px}.metric{grid-template-columns:1fr auto}}@media(max-width:500px){header{display:grid;grid-template-columns:1fr;gap:8px}.header-actions{justify-content:flex-start}.figure-picker select{max-width:calc(100vw - 110px)}.canvas-box{height:280px}.view-head{padding:9px 11px}.button{padding:9px 12px}.phase-heading{font-size:18px}.shell{padding:7px}}
 </style>
 </head>
 <body>
 <main class="shell">
-<header><div><h1>Turtle Geometry</h1><p>See how angles inside figures relate to movement and rotation.</p></div><div class="header-actions"><label class="figure-picker" for="figure">Figure <select id="figure" aria-label="Choose a geometry figure">
+<header><div><h1>Geometry in Motion</h1><p>Explore angles and distances from the viewpoint of a small robot.</p></div><div class="header-actions"><label class="figure-picker" for="figure">Figure <select id="figure" aria-label="Choose a geometry figure">
 <option value="parallel">Parallel lines + transversal</option>
 <option value="inPlace">Turn in place · 90°</option>
 <option value="segment">Line segment</option>
@@ -26,10 +26,10 @@
 <option value="square">Square</option>
 <option value="rectangle">Rectangle</option>
 <option value="hexagon">Regular hexagon</option>
-</select></label><div class="mode">Animation mode</div></div></header>
+</select></label><div class="mode">Animation mode · v0.11</div></div></header>
 <section class="views" aria-label="Synchronized overhead and perspective diagrams">
-<article class="view"><div class="view-head"><strong>Overhead diagram</strong><span>Measure the angles formed by the rays</span></div><div class="canvas-box"><canvas id="map" aria-label="Overhead parallel lines and transversal with a turtle traveling along S A B E"></canvas><div class="corner-note" id="angleHint">The highlighted angle is inside the figure.</div></div></article>
-<article class="view"><div class="view-head"><strong>From the turtle</strong><span>Same diagram on the ground, seen in perspective</span></div><div class="canvas-box"><canvas id="world" aria-label="Turtle-level three dimensional view of the same ground diagram with point labels"></canvas><div class="corner-note">The lines stay fixed as the camera follows the turtle.</div></div></article>
+<article class="view"><div class="view-head"><strong>Overhead diagram</strong><span>Measure the angles formed by the rays</span></div><div class="canvas-box"><canvas id="map" aria-label="Overhead parallel lines and transversal with a robot traveling along S A B E"></canvas><div class="corner-note" id="angleHint">Interior angle on the geometry; rotation shown on request.</div></div></article>
+<article class="view"><div class="view-head"><strong>Robot perspective</strong><span>Same precise diagram, seen at ground level</span></div><div class="canvas-box"><canvas id="world" aria-label="Robot-level perspective of the same geometric diagram and labeled vertices"></canvas><div class="corner-note">The geometry stays fixed as the robot moves.</div></div></article>
 </section>
 <section class="playboard">
 <div>
@@ -41,27 +41,31 @@
 <div class="controls">
 <div class="buttons"><button class="button primary" id="play">▶ Play</button><button class="button" id="prev">◀ Previous</button><button class="button" id="next">Next motion ▶</button><button class="button" id="restart">↺ Restart</button></div>
 <div class="timeline"><input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Scrub the route animation"><span class="time" id="time">0:00 / 0:19</span></div>
-<div class="settings"><label class="angle-picker" for="angleView">Measure <select id="angleView" aria-label="Angle measurement focus"><option value="inside" selected>Inside angle</option><option value="turn">Turtle rotation</option></select></label><label class="checkbox"><input type="checkbox" id="pauseAtTurns"> Pause before each turn</label><label class="speed">Speed <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5" selected>1.5×</option><option value="2">2×</option></select></label></div>
+<div class="settings"><label class="angle-picker" for="angleView">Measure <select id="angleView" aria-label="Angle measurement focus"><option value="inside" selected>Inside angle</option><option value="turn">Robot rotation</option></select></label><label class="checkbox"><input type="checkbox" id="pauseAtTurns"> Pause before each turn</label><label class="speed">Speed <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5" selected>1.5×</option><option value="2">2×</option></select></label></div>
 </div></div>
 </section>
-<div class="legend"><span><b style="background:#197eaf"></b>Distance traveled</span><span><b style="background:#36a9a3"></b>Inside angle</span><span><b style="background:#e2a34b"></b>Turtle rotation (optional)</span><span><b style="background:#27845c"></b>Aligned with next line</span><span><b style="background:#111"></b>Stopped at intersection</span></div>
+<div class="legend"><span><b style="background:#197eaf"></b>Distance traveled</span><span><b style="background:#36a9a3"></b>Inside angle</span><span><b style="background:#e2a34b"></b>Robot rotation (optional)</span><span><b style="background:#27845c"></b>Aligned with next line</span><span><b style="background:#111"></b>Stopped at intersection</span></div>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), D=Math.PI/180, TAU=2*Math.PI;
+// Sprite isolated from the approved 1990s-style robot concept illustration.
+const robotArt = new Image();
+robotArt.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAADmCAMAAABLVV/8AAABgFBMVEUbFyAULlrf4edUVGgfWaJbbp0EbNMkmfWclZ+UpMgzR29zh7BfnuBVJR0sHRABO5IaDwuvyeNdHRUfExGgIgRGOkX2rmLtWAL84BWNdGzPMgJsZmj6+vlMLiLKrqL4oAJnVxtNKiJlVlX7AgByyPrloV5UeMZnVFbnz6/83GX//wLrpmOXaF+He4gbIl74dAOihXUAAP8DentpUzaVcmStlI1cRjeVc2EYLk6gYS6vl5DvqWT87JsA///61Aj/7XgVUJpmJ2GtjnLgahHxfHUsNkell5yZocj/qgDwiAjBu8giQmdfdqJ/f/9yg7iaUimXVS2hiHzPt6bIsKkQNpAuRFgsgbgsk9pUaahsirV////dcSL3ngXfrZwdWKAcR4Q5k+Ewld+3XjGh5f/gx6jJy9QzZjMAf/8/d8QIccdGN0ZkQy5VdJpBfMRumcqqAAC2OQulhnqJk8X/AP8AAAAIBQiUpcsBZsurtdAGiOwARqZGV4kvJy5WdLCLlbQFRJfiRRK1AAAAgHRSTlP4/v79/v7+/vz+/v7++xX+mf4RY/79/v7++P8JCVv2/Q+ZYAL+Gf+a+/4BhRv9FAXyAQVQoZ34ZFEHZFsNAbUIKRMaRwOlILMDU/6icQJil/5eYpQPXP+0KaELmqsZWZ8TRloEcGkFAnWwlLyncVgDQ5xmAQD+/v7+//7+/v7+/kVIk7EAAB0rSURBVHja7Z2Hd9tGtocHHIBEIUAQEK3QIhUVy5Id2ZZ74iSbxNkkm7a7yfa+b8vr/QEsIgj+6+/eOzMobJIs2qbO8ZxEcdT48eI3t80FzKIruNgb6DfQb6DfQK8X9O17YgXB/lWB3v9Rkf/KWHr/0y+//PJTWH85uBqW3o/2v/z922JtbvyucxWggfn3b78F69att956e3PzJx9E+1cB+geIfFSpVG699fbGxl/uB2sPfTv6UQZdeeutzc3fRfeuFjSYenPjJwcrFcjLgb73A5I0MB8RtHuFoG8dia14NaBJHmq9gX6J0PtXEPr2vd8XmN/edK8A9L3oSwzgEhkMvfFo7aH3b9/73dv52gRDvx+tNCSyl2HoTzc3C8w/dXc/WPuE6V7035uFteFeiYTpYHcDYK/DIubdj65Canrw1IW1cX3z+gb891FntYJ+aZULUDN3YwM+oDbuRVcC+oPOUxYzjbF3Op3oyhS20UPGtJrG3rlKLYTOQ6ZNajZ7Z/+/rlDfA6B1hI4+uWLQdR2gt64Q9B5A39DdKwhtXDFokEe1eQWh9asDffv2/v5+dJ+gOeSkO1fN0jwLLvv76wvtRdFHB7CeHzyMCZo/vQoR8Q/tJ0+euG7CENqIY7YXdveO6Uv3H6wbtOfhx+4hZxos22a0EWPN5vAPPzx8dIDVS7A+0IF3F7F94OWcG7B0XSNophliwed5+Akw3w3Wx9JeGH5mE7DjpHUdjM1svenA29AdJ+Nu7d1eD0uDLILdr0EQHIGtXq9X1xvADJlp0wL4hm44VpqmJsBzrn12CI777muFDhDZB1WMgDgF4sFg4DQmqA4wsmFD0lQ9bRg9+sKg56C9NX8n2tp6rZZ+r9vSdCBGE+OyHFAErAbtR6dZqfd1ou5ZgA0mR+4QXMlrggYzd/3POCITVJpaaEoGhtar/X61Vm9WKpVmvdrQ5HuyBpXmALEP916fpUEDIxByrweadXCNDYOxySlSV2s1ZK5UbtR0bSSvQ28AnxiYqcET3wtePbQX7TxMuBAGERvjMTo7eCOTU8DuD8HSgN2sDXVmS/WgRJqITRrZ+r9XbmmPzIw0IIrxGJHHCB1rkwYYu18d1mq1er027GvMGKCVEVlQV0yw9iGUkq/a0okNLsNC5HG2wNQahkSUNYga17AKXrs3KCxSDWiEcz/yXh30jveBn9hoZquILKhtcneIrUs3YpjNGWgwNij78MXS7Re0NIRso25ZlqHWNDaC00eHp5VmU1A38Q8VtQamCbZ+VdDBRz7jxs2eZY1FojHRjbLBRzYt2KdpxijBkVaBo629rVcBvYOpkT0GO9eBeQTIE9CCggYPCF8R8bynlFBesCHVH1OTs1dj6dugjXG9btVRCbatT0i/EhkkQ0HbIgfXnEPdHBQUAtTdVwDtgZ5t42a9flMyozoEtYFGVvF8IXS2vsJ3kDp8N/jkpVs6AP8smEeErBYyg/3JIYNHBnraeYuhaU8OIPfzLur5LgjteRBTjLFg1vUyM0KLYI3LsshbLMIeNMWutBxwfC9dHiAOgCOvUWTGSC4MLaEz6oKGi9DKl4BA/GDr5UEHURCGGgqamEczzHmGQdTLTU1hnRxfa/di1eMFoX0haGNKHAYxW0U7y+i3eC82FfUg5XsXi4zsYp4jTHQQ9HhG0KTnesnOKgQusDP6a1wDzJ44e3mW9j73tVzQk4nw0BBYnHwTlg290HkMyMHgIlMnL0nTW5F3ezfRQRzjERlaQUMwJHX0ZqAXG7qi3GKPTG1gBbZ6aGrGeLE0NIlD2llBQ8pXVkezuUwe0tDwQyZQc+Z5geet3NI7YciYrsLKaNpHO4Jh2tCLmQU1vEuATjmkhP6qLd3xfRZDUSLc3ajk7nRq0UizTe/DyhnQYi8OTBvSWN9fsaUhPYY02b5Zn4YeYVoqcrsZU0OWt9TS+V40ucahbmRhEKwOmkGWMdYY+uhxJumJgJbyqFvWrKNeYOr8G3pprwCtgesLVgPtIfN4DIW2VMcoZ+ZC00YhuJRsPTellkGeujem0AckjA6Um5rfPcfZwbksHTJgruuURo9Ho6K/4yMStSN2ospJe8uFnUNjx0R4PZuDlgacsRXJI4yZ0bPqNkk6d9J6bmlHQlu9Obae0UgT1Cx2IHV5UqEPGz5WHID2VgWNvxAkXXTSQtEZNBYtveKyLKuskeYcQSO0mZqYNmmGhF6Fpbeif2VsQNCFyKJ8BxfhBQOM8Hi98iq67GYJGt5jalILOMXq12QmNXH4J6uA9iJwdmDpJkGDpHlWr4C8eVYfjqdNXVZKTl00M0GbiGswQq9w/+zAyM6R2TEbo7eDzuMmuA4bYXE7io9508OZB10Q+HxoXCAQg/F0ADbX4pVoGgpZbDkbjI1AB7ptjwpLV9D4oT6fuhAlS9DUbSWJmOnA0DQnNYx0RdAhnpyAL14ETT0PIncW2JqsTU0FlZWSi7YktYl+D6BNKHKNZEWWjvGoajQCeYypBB+VFkEbgnrsWNYCjYj/NEVWSthpcSG04XBusFXJA6BtPBrEKgvcNO7FnHlkSHEIXdd7yxZ1DYQ3tErQKUJDWOQrgg5jgtbiHNpWm5GwS3285dQI3RRO3LKmoSH30FYDjR0lyEkVtCGUbKOLluYuMRu4HeuFNQtdEZHe6s1C2wh9ds50DksHRWi1/XQd26Lk9kqWNqapSyFStB5F7i+hzRzaBlNz5h+vJIz7cYyXTkBzBa1TU2wKGq9Fgbm0KzPogaDGgEiegz4IaDCNv5qICDWLnUHjNuQCGr2dMW1o7OhRbe4I6KI7sTJHbUkvbUK+lDqGidAJ6gMkHazE0se8AM1pYdcc0DFElvehyFIxuRbQVskHivCCbRoQiXDSnKcOdxCa0eX0VpOa7kQPWTIFLcjB3DepFJ+htlLHQuR6GVq22ZtWj5SNqoC9ZwhLswTPPVZWIwagatiNAD0mdQhk6e/qRWgqFzFvg4VUsuAuew8QdWWAyb+Cxu8faSyO4/OVtuetEeEXxmxcN0bTC6FLx0QSWnji6QApoE3DNPC8nLwGd0QYT8Au7Pjg4GBF0PtR1Ll9DI5vZMyhduBzU+ogaCdNrZmoTtQmA/1apqncnQPvgcfs5Bqud6KPVmRpciNga3uWGqDt0YylRbmaLoDWIGZbIikVrlrDC3nt1sqhMTTGNN9TZsZPGCr5ENAiWiDdDLTI81KHBhd6pogtkCXFT9rXrq3e0j+M3r/mgj00FIlRNHR2+mnkkk5T2wDtLoC2KFE18UKYBk/gtyrkFUMfRO/cuvZTlxG3LWsXjC2lbZhDGxDhDOGrs4gooZtQAVAkT7GrBL/wybV8vQ/mWSX0tWu3tnlMCw1OwdAQ0lDHzRRZRA0FGT0EmSzDtkQaLQ8BMCoaXKPflWwf5czvHJx9n/kFodHS4JkUt03jEkYZGS1tOtlSHqTYbIJ3xSVxXNQzMe9Hq5XHCbyINploghpfkaSCuOrYhYJgqkZtshPcrGFDAyqJfN+xRiuOT25l4vgoWi30tSdg3kmDXsZ1weKuy9RLU2ItzK1auIX6EAtuyDG4w9V1isVPNhoNMELsKlu/f/uHq4IOPM/biR7h1IyYA2OxS3cNbSB6bvdEm142znCKWYrsu1yx4oxa11n803Nvw4sdFO0xpusTAUPSBugNge6S4VmRbc6iL8K3X79+fcOV+mhMALpmx0+ObuFaGbQXdF3mBtEu0/qnyoTCZkSNENfpPi25GHNn1wZ+L/xMxkxvQTvFrmBNj92TNm+32++vqj8d7SjzaTiQpEwtqOEyM0F9fWN2XS8vAY2ioj0M/5yeoqEBWl2M91eT5Xm+z+wJyjLW+n2haUWdXfFZzuI9iZvqXbkkaUY/yHAQVT/V9Vq9BqKOEwMd9791Lg/tRR7IF/u6CM0a/X5/0ihZm5a8/BJ6c2apK+FmFtXkUFm1X79Rq03AmSQ03cf8bnBpS3vomE9BeQStnQK1Pg9bOQVJXsQV25W2aubcCfiUkG/UQXRoeQdL9D3vsn2PHbAzo4FXXUI3TqtlbG3aZ8xuwcJXSRRaA3zGaQOQcUjyRq1f1em3pJhGWVtnjxguh97yGEFXdZwuTvAVT2HpgK03yg75TG9HtHDRQGo0Ilmt128Acr0qmBPOnAEEosrjy0J/GH2msUkVF/xiW273RgOxgX3SaGjzFisvjXBparZahZ8/rYKJwcZAXMPxX/D9DIpOZog4H545R7Ec+kH0C43p1HcZawlH6gZC48Lh3T4phz4jcDEoZ8sm06ojdHif/SoOKBMvEtdr9CmUXmxWzJiL7GTvktDRz/8E0JBR9noOQGMhpzXyhWOwOFJK7KcS9bS0aLuJVSVcMVcINh7WkJeUNokTs1JhGfRvLwP9IPqH2kQTV62naZAjs5iMKZkRu9qvDYc4wEsfaqiAfr5IWTVp2+xIro7fPcRv1Om7bDCyaSYZdOcy0P8E0Lpm9EhqTDMHA4I+PVUCwUWQgCagazR/jOsGrmbhWEv8ET5Zrwlo/DGC1lAZJlsNdPTxrxDaMc1BMwVo05HQuanRDcAu1aV5q8OMPSe/gX+o0+fAyPA/6pKoy6LFLbyKvDIYfIXQ314C+n70cRU824gqEoOhpjE5RfOSoScNW5fQM5Ig0+O/cgn1IDsyD+tNS8+ptVgz73DGsTYfmJfdiO+eQiaqU0U1wn6ehAZ/Aa620bA51ydl6Gph5VbPhCMMXhvCviPooYTmUH4xjkWaab57Seiv0YXaVAWOGOOGAdDoEk4xrjfwpid7oldLm69a4q7NX9X0b98b/WEuDw1bTBpVlsbl/PR9j9FkChVRdsyEpSU0SASLksbpFPSUsechg7V1eLfVAjReRSS/PHQUYjYWa9TigJQGT7jK0JCKnFYvAI2bkDaiDldoqKDxd2vcBmgdOynvntlDYEuSJcr9se2IpysaZZNFeUwovOgXhK4T9LA6FMwSGqMtvBAFoTA6a3qdLT2qpSwILWyTNeAXS+9xqmLfcujhQujhFDQdRIlTkdA7NH/xwtCf2ZquSWhbWFpBZwG76G77WY6h/twXMY/mQ4rQw2loMEgioeE1Ev5N5wWhH9j4WsgpoRPM+XNoMnQBGsrHyWRe0ofnM9wYV6egqyVoso6Ejo3O0qi4BPrfaUIaf5lWhC6pI1cCMo+d0kqz4QiK4pq+EJoeBgLQshjizrOlHmQJ9Dc0BqsxWdDBVaMqEXVM1GVoHQ/kgXP6qKIwumRMavPl0WBUIDNZv4H/A1NvvQD0/ejn1gAHJURjBqAT6lPI1LMxBd3XNHUvLRc32nJOXld+QowpVYsbsVqElsUu+SsIWo65jHoxdOfHvYoFr4nKoE5pQp0PjOGz8sBLbGC+nVdXU8UXPwe0MDduAHNQ6Sy+q5UtHLeKvhhYeGyI0L6vYBoETQVKAZp0iTdQLiwR42T7DGjfp4M/eaFMy1q8GRdBd6L/7UlmG08kQ1g+VeMEPZmSR7+qUfoAr5okCcvbojk27EdNXwANssATxCB8qKid1LQWKoQtYv5xD49DOB1Xy1vwugp6kkHrBd8B9tGSFp+/Egkt7lGsFfchQMPFDOnG6MhnclOYpvX3zt0LQd8H5p7YRBrzafzTi3YVNDETdRF6hOM8c5aBw9FJgiWEXpsPPRHDB0EQRLvybRtpCqb+7YMPzwt9P7r7hZUZWtqZoCERFZaesxGp7pWRn1SCK+vkMAVdn4WeTLKJCU9Rj4D6iy8+x0L1vNBqF2IyGipoP9bQsqd51a0X3DQrOI95W7Fo6eFCaHwZJZDUGnzz8Z/Pa+kPo1+bYGiEZiyUs8E5NEVEYs6pBbQwtLAw3aWvZZrO5VGrTUNDlpQf5XeiJKPu6ZNf/Tb68FzQnQ9/3EtpTII2SDQLLZsaBWgsbEwlYvFUBFOsCn6A8GI6moIuy4PKgML8QaxJv5caWqP2q7tbf906lzy836RUrrALQRsJhYaphadvCbYXHa16DmiPxZKaa+gj9bvnkgdU4X/ESSu8wHFGPQeaRC2qQoLm0z3HYid4LnR/GhpfJY5VD1C/caOmvevt/eIclv75vwz1rAGtprAXQouG3JkbMR2YEBHPggafR0d8hIyHBPiLK0b5aV9zoO9GH4PtZCs3zu6qmgt9ql6XoA1NNUmn5MFbScs8FzTNeYmjPKzzdSisNUi2OCve/jcN3YEvPbhLDWnM6ON8EGo+dNZa0thIbEQaS1CbMN+ICUGfKY8dOi5B6onI5okZqONuPndfgP7w22+/7YgnhnytT2yZ3LIDbxp6kldbGTQ+O8DBjdiasxEZ9uPN82naQ3WIy2VTLk9ZbSVlD+dCi+7dH//0tRdmG0jTVECcCS4TbI+XoE0jzjZRadGvWgZdzeURwovYwlz4L3fojoFKxS7cAsNyn/7xP//HN7+BQCh/hk4cbD0bWC1CUxiXrd6qgh45prZ4I/KBacxAZwV8FlyAeazbdJhA5YBhVgZEbRQm9ljWir6r18fjAVZFI26rgnRk6HnuUbB01lZXpqZ8ulKRGYc2665xRkzrl6CHM9C4C22CFgC4RQYVrDEH86HfxTu/U/OrSmrnS7csCIrBPOiJ6FDn0FhvqFp2zp1EJkAXI2KtQK3kga9hj227UMWPkBp/eD40Tj6Y8LqjArRtOOD13puRRyNvq4s+R1Uk1FSF4wyYWbiHEv9rpQ7XJrWipcVZwBQ0i3WDoMUVE+keDtLyRZYejYyeNbJJHpjyoD7GOXQ4LY9JAbo/ybocstFRUgcWQFqtCF0ryKMvcxw0DELbanNoOGhp4BTcImiDZr8oaZdRDE1tx+xYjSQzbSF0tXDWP3Ucp1a1ZOjasATN9iB6kKV1anQy6sqB+zDA/y+DxqkePqKRM7xpknpLCH1AVQV+RsMiQEHL/DRr4DU0cfQ11WCiI0T9tF+rTUHn3oOOmT0MLV30eMgcyHFRNsIc1Zkrj63o3ZF8mlYSM9x6QUimHknoKKBDbTC0PN2aoO/IoMnU+MwXUZvrxb7ebGtdnhFkzgMjXyzzUlQllKX3MI3HjI8jtWMm8Da2pqA7CM1xSBBqlS7dCBwIfYARfiiHPvhIm1TFWScyTwrymGnyZicY2aFLGbqKZ0X4LqkI0MCScpYfLy/WS4FUJEJjoV8Yu2f5IIrGFbQXeVs7AVPMHoWi9wDaoCZjBt2gA5h50MOZNXUUMATgX9K1wAkjcBAiiAXAgRPmBLGFhmJUDkA1H87J8g6o44DVCiVJuI/lT8saEaBtyONoTmMimggLoYfDZdSWBdA1XXfEeAPU8QMwdKxuFUNbaaiWQNUD8LJx8UlCGfR7GTRgeiKg2hy+Gy6UJ+VhG9ng1SRLQHSBWzwkWs5cdwwIMv1fKmTbGOCBXKwGpnxKV/wPPDFHzEV57ReGm/KEycODwpG8MsrS4EjUTa8IjX1/ECA+a0mc107kHIU6/VwGnZ2K6hqet9R+SQ880h3rK5NGTjOSXTCwDy/axds+CJqx3UVFAB1v0rvyRa1WrLZwi4Clb1Zv3jTEk+XkMTNAY5FRLehjOJc6g67pYhPigILT2zZN8aqFMUC61F1GDVScfYj997y50NSMEfUkREPYvAHmWXnqLeRx8yaeQBkyp5mULV1dKuqiRAhZH1uDQdpu35mCpicYBOCyUdA2Ro2p20jY7F044vYQDN3d0n0FoB/7ZrUKOQZNl0p1i7mP/tSR7VLoKqnZMQc0eLr3jNRBwaWAvSUCA8M45y2rxjtdga2gZ+88g4AIXhQ2jz4a12+OVeTGC1300rWilAurCh7uFJ/alNJT0VLYgDwS0HOGxDzKJcIzO0w7YusyAb3jTd0OxSQ0Ri1djSFLqTTUCE2/WkwyajJEooJtfQy88lgDtGzeAWjeJuhw3tQXrmj2nmw2NYVHp4dz3x4d4MKOA/WwhO6zEo0knD7GcwrDnneuRdeBEj+cVla5NQC3/wfrXYTmbUwdfG/hHNV5mjXdLlypub+ii8+FBdaW7BG4CWWO8gmQpkND08b0clSZJ9cRVefdiKBFAouKvsBTa9icmcflh+XkX8h7tiAe4Q1G4hYMPHLI7/6dv46OtkVboc264WPR42vzJ3BpL/Tw5DmWBh0Fi2Y4u76gFtBJi6D5qGTZrOHxeBsR8cP29s8ew/9tb2+rr/Gwq+QBPs2/2COvLvzwKJxkLTaQiLqsBxwphvX08bPvFOP251H0PRj6KHtHbbkN6SaDizJc7NuDIKQx4uxsZTQHWjCz744+iB5L05LJc3UQdRs3BTqr7s7LfbaYyA1okr5YAZb1cUdAPzk5NJ89zmx9hCuDbvNH3KXQ8SoePQfJlheGZO3Ebc1lBqaTkxNwCdx8Hj0mWcOqHMFGFLJ++pTvPaF6joWdF3iA+Qs+A3JHdM5YwlrqWBlx7wDwHbLkyUnbi54fR88/35bQR0diH7Y7e8eeuGeEkjcvejXQ4nVkky5xXfcJPxTr0aNH+KWnx9llmXG/QVdcKN8Po+jFnhF6mSfIPn8Yhqrpv3seaW7t+r7IEzB9fPF12acie152bwBzdz25gsLygnBqLtwXkcDzXgP0jijDmDxcYdPnLarPq77AfHkOEwrhvEZLi9MGKGW6Ybx8hRF1+LXYv+RrrgxaY+S+l0OL71wnaI+dAe3fW0NLnwUdy2Or1w+NG1HT6exu2Z0XLLslh/P1gLax4JrBZJkPofN9dc+ksT7Q9jQ0zQQxNfGhJoSwnbQm0HrR0gAoaSHCS2jXTZLsrty1gPbF4GLRxmKsBqHpTy0scsTJAtZpawDteSHV3JmdIWN1k1ZLI2i6d0uUruI4hKcpC1879D9GITU/BTTKodVq4b8tUU3uCWguoZ3KIHzxpGNV0B8StJ5Dg5VbiTAudjT2dnfbUG1h+Yrz82bF8qLXbukHAnoi/DSJmRowUG+x9vF37V330dF2ZfsRi/3w0HAGleYaQEfR3V//xtD1GPuAGXRbQD8zT/bcw+1KZfupj8ndY3y69911gI6iTuc/RyKMC18BsnhktlnSNh9/F0XdLbNytAfQf43+hh2brbWAxr/mZG83ElUf54d7e0+j6NkxQpvbzzDzbrePydI/q6yPpUHYnwholMZxtLe3uxP9IWQnosZ9tOV6XRqBRei/e531gMbyT1gaoIMtnvj88HHoiqbY3q7rdl2C/v5nzz5fwYutClpYGtThJu5Wkhx2jp/5rnliPv6+m+yK7peP9+yu5MVWBX3Xj0SGhKkG7MTDqJMgtOu73UftkzYdqnlbW537awiNKSmGwPbxc9iIJyZnbhv7NwTdPVzNXxe2WmjsTLao59Q+xhO+p0876LPNO8LS3d31gvYEdKK1ZH9v7xCg9/YO5fmEu9bQYv4RyYuNVXcNoX/9Z9/3lKUxLS1CQ5rnZtBr5D08P2bK0pjksQJ0ghGnJaCZ760PdBgztytyD4Rm4n7chPyz+B8XHyvnMT9cG+gg8GN5uwKl/2hrl6CpkGlJ6Nu7bhCtzV816MGFV9CJohalIr0JDsbHtljgBWukaQzPz30FrR5ZBNz49467LZdaCP7K/q70Ff6dn74qbKmcbXH1bBV4E4mLfYVg31tTaNlSoodDtVwUB6NGQhzH3rpaWjTDJDTZGZSB2GydoeVNUC5uPYRORDmDjwXqrjG0EAjSYtsm99NrbemEBCHbYvQnkPbaW7oALft65KfXEbpTkEcOrW7wW1PvUYCmzZd1TZm6d3XNoanyEvJIREGz1tBZVJQbUThucXyxztCKWkDnJzDrLI+MmuRRPN1aV+jsiCg73Yqz03y2jsHFk6aWDoPO+MX/ELS/tY7QUZjPH8jnGiTZYVxcmtpeJ+jMIyt5iJ0oPuOt7oVWCe0FfnHaIzv8pE/tnOMZvK8DWqQfceGptvmheBCtqaXpUHH+ib6/SuYVQ0fRH3zf96cHPbaOgyBaY2i8N+k49MN8+WGw6pdYPfQrWG+g30AvWf8Pgk+WAKtLjBwAAAAASUVORK5CYII=';
+
 
 const figureDefinitions={
- inPlace:{label:'Turn in place · 90°',start:{x:0,y:0},heading:0,labels:['A'],steps:[['turn',-90]],note:'The turtle remains at A. Ray AB marks its original direction; ray AC marks the final direction. Watch the rotation sweep out ∠BAC from 0° to 90° without traveling any distance.'},
- parallel:{label:'Parallel lines + transversal',start:{x:-7,y:2},heading:0,labels:['S','A','B','E'],steps:[['move',4],['turn',37],['move',5],['turn',-37],['move',4]],note:'The angles inside the path at A and B are 143°. Each differs from the corresponding 37° turn the turtle makes.'},
- segment:{label:'Line segment',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'A segment has two endpoints. Watch its length accumulate as the turtle travels from A to B.'},
- ray:{label:'Ray',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'Ray AB begins at A, passes through B, and continues indefinitely. The turtle travels six units of it.'},
- line:{label:'Line',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'Line AB extends in both directions. The turtle travels only a six-unit part of the line.'},
- acute:{label:'Two segments · 135° inside',start:{x:-4,y:-1.6},heading:0,labels:['A','B','C'],steps:[['move',4],['turn',-45],['move',4]],note:'The angle ∠ABC inside the two segments is 135°. The turtle turns 45° to change direction.'},
- rightAngle:{label:'Right angle',start:{x:-3,y:-2},heading:0,labels:['A','B','C'],steps:[['move',5],['turn',-90],['move',4]],note:'At B, the turtle turns 90° left. The two segments form a right angle.'},
- perpendicular:{label:'Perpendicular lines',start:{x:-4,y:0},heading:0,labels:['A','P','C'],steps:[['move',4],['turn',-90],['move',4]],note:'Two complete lines cross at P. A 90° turtle turn follows a perpendicular direction.'},
- triangle:{label:'Equilateral triangle',start:{x:-2.5,y:-1.5},heading:0,labels:['A','B','C','A'],steps:[['move',5],['turn',-120],['move',5],['turn',-120],['move',5],['turn',-120]],note:'The highlighted interior angles are 60° at B, C, and A. After returning to A, the turtle makes the final 120° turn to face its starting direction.'},
- square:{label:'Square',start:{x:-2.5,y:-2.5},heading:0,labels:['A','B','C','D','A'],steps:[['move',5],['turn',-90],['move',5],['turn',-90],['move',5],['turn',-90],['move',5],['turn',-90]],note:'Four equal sides and four 90° interior angles. After returning to A, the turtle makes the fourth turn to face the direction it began.'},
- rectangle:{label:'Rectangle',start:{x:-3,y:-2},heading:0,labels:['A','B','C','D','A'],steps:[['move',6],['turn',-90],['move',4],['turn',-90],['move',6],['turn',-90],['move',4],['turn',-90]],note:'Opposite sides are equal. The turtle makes a fourth 90° turn at A after completing the rectangle, restoring its starting direction.'},
+ inPlace:{label:'Turn in place · 90°',start:{x:0,y:0},heading:0,labels:['A'],steps:[['turn',-90]],note:'The robot remains at A. Ray AB marks its original direction; ray AC marks the final direction. Watch the rotation sweep out ∠BAC from 0° to 90° without traveling any distance.'},
+ parallel:{label:'Parallel lines + transversal',start:{x:-7,y:2},heading:0,labels:['S','A','B','E'],steps:[['move',4],['turn',37],['move',5],['turn',-37],['move',4]],note:'The angles inside the path at A and B are 143°. Each differs from the corresponding 37° turn the robot makes.'},
+ segment:{label:'Line segment',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'A segment has two endpoints. Watch its length accumulate as the robot travels from A to B.'},
+ ray:{label:'Ray',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'Ray AB begins at A, passes through B, and continues indefinitely. The robot travels six units of it.'},
+ line:{label:'Line',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'Line AB extends in both directions. The robot travels only a six-unit part of the line.'},
+ acute:{label:'Two segments · 135° inside',start:{x:-4,y:-1.6},heading:0,labels:['A','B','C'],steps:[['move',4],['turn',-45],['move',4]],note:'The angle ∠ABC inside the two segments is 135°. The robot turns 45° to change direction.'},
+ rightAngle:{label:'Right angle',start:{x:-3,y:-2},heading:0,labels:['A','B','C'],steps:[['move',5],['turn',-90],['move',4]],note:'At B, the robot turns 90° left. The two segments form a right angle.'},
+ perpendicular:{label:'Perpendicular lines',start:{x:-4,y:0},heading:0,labels:['A','P','C'],steps:[['move',4],['turn',-90],['move',4]],note:'Two complete lines cross at P. A 90° robot turn follows a perpendicular direction.'},
+ triangle:{label:'Equilateral triangle',start:{x:-2.5,y:-1.5},heading:0,labels:['A','B','C','A'],steps:[['move',5],['turn',-120],['move',5],['turn',-120],['move',5],['turn',-120]],note:'The highlighted interior angles are 60° at B, C, and A. After returning to A, the robot makes the final 120° turn to face its starting direction.'},
+ square:{label:'Square',start:{x:-2.5,y:-2.5},heading:0,labels:['A','B','C','D','A'],steps:[['move',5],['turn',-90],['move',5],['turn',-90],['move',5],['turn',-90],['move',5],['turn',-90]],note:'Four equal sides and four 90° interior angles. After returning to A, the robot makes the fourth turn to face the direction it began.'},
+ rectangle:{label:'Rectangle',start:{x:-3,y:-2},heading:0,labels:['A','B','C','D','A'],steps:[['move',6],['turn',-90],['move',4],['turn',-90],['move',6],['turn',-90],['move',4],['turn',-90]],note:'Opposite sides are equal. The robot makes a fourth 90° turn at A after completing the rectangle, restoring its starting direction.'},
  hexagon:{label:'Regular hexagon',start:{x:-2,y:-1.75},heading:0,labels:['A','B','C','D','E','F','A'],steps:[['move',3],['turn',-60],['move',3],['turn',-60],['move',3],['turn',-60],['move',3],['turn',-60],['move',3],['turn',-60],['move',3],['turn',-60]],note:'The interior angle measures 120° at each of the six vertices, including A. The final 60° turn at A restores the original heading.'}
 };
 let figureKey='parallel',scene,phases=[],total=0,playhead=0,playing=false,speed=1.5,pauseAtTurns=false,lastTick=performance.now(),lastPhase=-1,seeking=false,angleView='inside';
@@ -79,7 +83,7 @@ function buildScene(key){
   }else{
    const left=value<0,direction=left?'left':'right',amount=Math.abs(value),inside=180-amount;
    const prior=def.labels[nextIndex-2],future=def.labels[nextIndex]??(def.labels.at(-1)===def.labels[0]?def.labels[1]:undefined);
-   phases.push({type:'turn',point:{...current},heading,sweep:value,vertex:name,prior,future,inside,duration:Math.max(1.1,amount/60+.3),name:key==='inPlace'?`Rotate at ${name} without moving`:`Turn ${direction} at ${name}`,subtitle:key==='inPlace'?`${amount}° stationary rotation`:`∠${prior}${name}${future} · ${inside}° inside`,description:key==='inPlace'?`The turtle stays at ${name}. Ray AB stays fixed while the turtle turns toward ray AC. Watch the angle at ${name} grow from 0° to ${amount}°.`:`At ${name}, rays ${name}${prior} and ${name}${future} form an interior angle of ${inside}°. As the turtle turns ${amount}°, the angle between the incoming segment and its current direction decreases from 180° to ${inside}°.`});
+   phases.push({type:'turn',point:{...current},heading,sweep:value,vertex:name,prior,future,inside,duration:Math.max(1.1,amount/60+.3),name:key==='inPlace'?`Rotate at ${name} without moving`:`Turn ${direction} at ${name}`,subtitle:key==='inPlace'?`${amount}° stationary rotation`:`∠${prior}${name}${future} · ${inside}° inside`,description:key==='inPlace'?`The robot stays at ${name}. Ray AB stays fixed while the robot turns toward ray AC. Watch the angle at ${name} grow from 0° to ${amount}°.`:`At ${name}, rays ${name}${prior} and ${name}${future} form an interior angle of ${inside}°. As the robot turns ${amount}°, the angle between the incoming segment and its current direction decreases from 180° to ${inside}°.`});
    heading+=value;
   }
  }
@@ -108,7 +112,7 @@ function setFigure(key){
  $('figure').value=key;$('figureNote').textContent=scene.note;$('sequence').replaceChildren();
  for(let i=0;i<phases.length;i++){const p=phases[i],b=document.createElement('button');b.className='step';b.id=`step${i}`;b.textContent=p.type==='move'?`FORWARD ${p.length}`:key==='inPlace'?`TURN ${Math.abs(p.sweep)}°`:`∠${p.prior}${p.vertex}${p.future} ${p.inside}°`;b.title=`Show ${p.name}`;b.addEventListener('click',()=>jumpTo(p.start));$('sequence').append(b);}
  $('map').setAttribute('aria-label',`Overhead diagram of ${scene.label} with labeled points and animated movement`);
- $('world').setAttribute('aria-label',`Ground perspective view of ${scene.label} with labeled points and animated turtle`);
+ $('world').setAttribute('aria-label',`Ground perspective view of ${scene.label} with labeled points and animated robot`);
  updateUI(atTime(0));
 }
 const clamp=(n,l,h)=>Math.min(h,Math.max(l,n));
@@ -141,11 +145,11 @@ function updateUI(s){
  $('phaseName').textContent=p.name;$('description').textContent=p.description;
  const inner=turning&&scene.key!=='inPlace'&&angleView==='inside',rotation=turning?Math.round(Math.abs(p.sweep)*s.progress):0,interior=turning?180-rotation:0;
  $('metric').className='metric'+(!turning?' move':angleView==='inside'?' interior':'');
- $('metricLabel').textContent=turning?(scene.key==='inPlace'?'Angle between rays':inner?`Inside angle ∠${p.prior}${p.vertex}${p.future}`:'Turtle rotation'):'Distance traveled on this segment';
+ $('metricLabel').textContent=turning?(scene.key==='inPlace'?'Angle between rays':inner?`Inside angle ∠${p.prior}${p.vertex}${p.future}`:'Robot rotation'):'Distance traveled on this segment';
  $('metricValue').textContent=turning?`${scene.key==='inPlace'||!inner?rotation:interior}°`:`${fmt(p.length*s.progress)} units`;
- $('metricTotal').textContent=turning?(scene.key==='inPlace'?`grows from 0° to ${Math.abs(p.sweep)}°`:inner?`ends at ${p.inside}° · turtle turn: ${rotation}°`: `of ${Math.abs(p.sweep)}° · inside angle: ${interior}°`):`of ${p.length} units`;
- $('metricNote').textContent=turning?(scene.key==='inPlace'?'The ray rotates through this angle.':inner?'The angle inside closes as the turtle turns.':'This turn is outside the angle formed by the segments.'):'The blue segment and the distance counter grow together.';
- $('angleHint').textContent=angleView==='inside'?'The highlighted angle is measured between the rays.':'The highlighted sector shows the turtle’s rotation.';
+ $('metricTotal').textContent=turning?(scene.key==='inPlace'?`grows from 0° to ${Math.abs(p.sweep)}°`:inner?`ends at ${p.inside}° · robot turn: ${rotation}°`: `of ${Math.abs(p.sweep)}° · inside angle: ${interior}°`):`of ${p.length} units`;
+ $('metricNote').textContent=turning?(scene.key==='inPlace'?'The ray rotates through this angle.':inner?'The angle inside closes as the robot turns.':'This turn is outside the angle formed by the segments.'):'The blue segment and the distance counter grow together.';
+ $('angleHint').textContent=angleView==='inside'?'The highlighted angle is measured between the rays.':'The highlighted sector shows the robot’s rotation.';
  for(let i=0;i<phases.length;i++){const b=$(`step${i}`),step=phases[i];b.textContent=step.type==='move'?`FORWARD ${step.length}`:scene.key==='inPlace'?`TURN ${Math.abs(step.sweep)}°`:angleView==='inside'?`∠${step.prior}${step.vertex}${step.future} ${step.inside}°`:`${step.sweep>0?'RIGHT':'LEFT'} ${Math.abs(step.sweep)}°`;}
  $('play').textContent=playing?'Ⅱ Pause':(playhead>=total?'↺ Replay':'▶ Play');
  $('prev').disabled=playhead<=0;$('next').disabled=playhead>=total;
@@ -206,17 +210,115 @@ function cameraPose(w,h,s,dt){const f=1-Math.exp(-dt*5);camera.x+=f*(s.pos.x-cam
  return {pos,coord,screen,project(p){const v=coord(p);return v.z<.16?null:{...screen(v),depth:v.z};},horizon:h*.55-focal*Math.tan(tilt)};
 }
 function worldLine(ctx,cam,a,b,color='#586c7a',width=2,dash=[]){let p=cam.coord(a),q=cam.coord(b),clip=.18;if(p.z<clip&&q.z<clip)return;if(p.z<clip){const t=(clip-p.z)/(q.z-p.z);p={u:lerp(p.u,q.u,t),v:lerp(p.v,q.v,t),z:clip};}if(q.z<clip){const t=(clip-q.z)/(p.z-q.z);q={u:lerp(q.u,p.u,t),v:lerp(q.v,p.v,t),z:clip};}line(ctx,cam.screen(p),cam.screen(q),color,width,dash);}
-function worldLabel(ctx,cam,p,name,active=false,complete=false){const ground=cam.project({...p,z:.045}),tag=cam.project({...p,z:.4});if(!ground||!tag)return;circle(ctx,ground,Math.max(3,Math.min(6,34/ground.depth)),active?(complete?'#27845c':'#111'):'#fff','#556d7d',1.5);
- ctx.save();ctx.font='750 13px system-ui';const tw=ctx.measureText(name).width,w=tw+16,h=23,x=tag.x-w/2,y=tag.y-23;ctx.fillStyle='#fffffff2';ctx.strokeStyle='#bed0dc';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h,6);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#405e75';ctx.fillText(name,tag.x,y+h/2);ctx.restore();}
+function worldLabel(ctx,cam,p,name,active=false,complete=false){const ground=cam.project({...p,z:.045}),tag=cam.project({...p,z:.4});if(!ground||!tag)return;circle(ctx,ground,Math.max(3,Math.min(6,34/ground.depth)),active?(complete?'#2c995e':'#111'):'#f5c342','#655334',1.8);
+ ctx.save();ctx.font='750 13px system-ui';const tw=ctx.measureText(name).width,w=tw+16,h=23,x=tag.x-w/2,y=tag.y-23;ctx.fillStyle='#fff4ccf6';ctx.strokeStyle='#294d82';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h,6);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#173e77';ctx.fillText(name,tag.x,y+h/2);ctx.restore();}
 function worldSector(ctx,cam,t){const measure=turnMeasure(t);if(!measure.sweep)return;const radius=1.2,n=Math.max(4,Math.ceil(Math.abs(measure.sweep)/2)),pts=[];const center=cam.project({...t.point,z:.075});if(!center)return;pts.push(center);for(let i=0;i<=n;i++){const a=(measure.start+measure.sweep*i/n)*D,p=cam.project({x:t.point.x+radius*Math.cos(a),y:t.point.y-radius*Math.sin(a),z:.075});if(!p)return;pts.push(p);}ctx.save();ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.fillStyle=measure.inside?'#3baaa47c':'#e4a44871';ctx.fill();ctx.strokeStyle=measure.inside?'#138e89':'#c77a20';ctx.lineWidth=2;ctx.stroke();ctx.restore();}
+
+// Landscape is a live camera-aware painting, not a photograph with fixed geometry.
+// Keeping geometry on the ground plane preserves its exact vertices and directions.
+function retroCloud(ctx,x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ ctx.fillStyle='#a9d0e777';for(const [cx,cy,r] of [[-28,2,16],[-2,-9,20],[23,0,15]]){ctx.beginPath();ctx.ellipse(cx+2,cy+7,r*1.15,r*.6,0,0,TAU);ctx.fill();}
+ ctx.fillStyle='#ffffffed';for(const [cx,cy,rx,ry] of [[-28,2,18,11],[-4,-10,23,15],[22,0,19,12]]){ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,TAU);ctx.fill();}
+ ctx.fillStyle='#fff';ctx.fillRect(-24,-5,38,5);ctx.restore();
+}
+function retroMountainBand(ctx,w,hor,yOffset,color,phase,amplitude,step){
+ ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-step,hor+18);
+ for(let x=-step;x<=w+step;x+=step){const q=x+phase;const ridge=Math.abs(Math.sin(q*.0087+1.8))*.65+Math.abs(Math.sin(q*.0157-.9))*.3+Math.abs(Math.cos(q*.0041))* .25;
+ ctx.lineTo(x,hor+yOffset-amplitude*ridge);}
+ ctx.lineTo(w+step,hor+35);ctx.closePath();ctx.fill();ctx.restore();
+}
+function drawRetroBackground(ctx,w,h,cam){
+ const hor=cam.horizon;
+ const sky=ctx.createLinearGradient(0,0,0,Math.max(hor+10,1));
+ sky.addColorStop(0,'#409bdf');sky.addColorStop(.58,'#83ccf5');sky.addColorStop(1,'#d9edf8');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,w,Math.max(0,hor));
+ const shift=camera.h*2.8;
+ for(const [x,y,sc] of [[110,.26,.67],[390,.4,.98],[750,.23,.8],[1040,.47,.72]]){
+  const px=((x-shift*.62)%(w+260)+(w+260))%(w+260)-110;
+  retroCloud(ctx,px,Math.max(20,hor*y),sc*Math.min(1.3,w/520));
+ }
+ retroMountainBand(ctx,w,hor,-21,'#8295d3',shift*.45,65,12);
+ retroMountainBand(ctx,w,hor,-4,'#617fb3',shift*.76,44,12);
+ retroMountainBand(ctx,w,hor,10,'#83b58b',shift*1.1,22,9);
+ const ground=ctx.createLinearGradient(0,hor,0,h);
+ ground.addColorStop(0,'#b8ce7a');ground.addColorStop(.12,'#d9c48b');ground.addColorStop(.7,'#e9b779');ground.addColorStop(1,'#d99d61');
+ ctx.fillStyle=ground;ctx.fillRect(0,hor,w,h-hor);
+ // Far vegetation marks the horizon without obscuring math lines in the foreground.
+ ctx.strokeStyle='#6eaa4d88';ctx.lineWidth=1.5;
+ for(let k=0;k<40;k++){const px=((k*67-shift*1.2)%(w+30)+(w+30))%(w+30);const yy=hor+3+((k*7)%12);
+  ctx.beginPath();ctx.moveTo(px,yy);ctx.lineTo(px-3,yy-6-k%4);ctx.moveTo(px,yy);ctx.lineTo(px+3,yy-5);ctx.stroke();}
+}
+function seed01(n){const s=Math.sin(n*127.1+78.233)*43758.5453;return s-Math.floor(s);}
+function drawRetroTerrain(ctx,cam,w,h){
+ // Sand grain, flat shadows, and occasional tufts are projected into world space.
+ // All coordinates are deterministic, avoiding dancing textures during turning.
+ ctx.save();
+ for(let ix=-16;ix<=16;ix++)for(let iy=-16;iy<=16;iy++){
+  const n=(ix+100)*301+(iy+100)*47;
+  const px=ix*2.6+(seed01(n)-.5)*2.4,py=iy*2.6+(seed01(n+7)-.5)*2.4;
+  const p=cam.project({x:px,y:py,z:.012});if(!p||p.x<-10||p.x>w+10||p.y<cam.horizon+5||p.y>h+12)continue;
+  const dep=Math.max(p.depth,2),sc=Math.max(.7,Math.min(3.7,15/dep));
+  ctx.fillStyle=(seed01(n+19)>.52?'#8f7b52':'#fff2be');ctx.globalAlpha=.23;
+  ctx.fillRect(Math.round(p.x),Math.round(p.y),2.2*sc,1.2*sc);
+  if(seed01(n+41)>.83){ctx.globalAlpha=.7;ctx.strokeStyle='#72a54c';ctx.lineWidth=Math.max(1,sc*.6);
+   ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2*sc,p.y-5*sc);ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+2*sc,p.y-6*sc);ctx.stroke();}
+ }
+ ctx.restore();
+}
+function drawRetroTree(ctx,cam,worldPoint,seed){
+ const foot=cam.project({...worldPoint,z:.02}),top=cam.project({...worldPoint,z:3.4});
+ if(!foot||!top)return;
+ const ht=Math.abs(foot.y-top.y),size=Math.min(120,ht),tx=foot.x,ty=foot.y;
+ if(size<6||tx<-100||tx>ctx.canvas.width+100)return;
+ ctx.save();const scale=size/98;ctx.translate(tx,ty);ctx.scale(scale,scale);
+ ctx.fillStyle='#6a624c44';ctx.beginPath();ctx.ellipse(0,3,32,7,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#77502c';ctx.strokeStyle='#553b27';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,-8);ctx.lineTo(-11,-58);ctx.lineTo(10,-58);ctx.lineTo(8,-8);ctx.closePath();ctx.fill();ctx.stroke();
+ const greens=['#2e7044','#388445','#559a48','#77b352','#a0c75e'];
+ for(const [x,y,r,k] of [[-22,-61,23,0],[17,-73,24,1],[-2,-88,27,2],[31,-57,18,3],[-31,-82,16,4]]){
+   ctx.fillStyle=greens[(k+seed)%greens.length];ctx.strokeStyle='#31633f';ctx.lineWidth=2;
+   ctx.beginPath();ctx.ellipse(x,y,r,r*.74,0,0,TAU);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#b0d77a55';ctx.fillRect(x-r*.5,y-r*.46,r*.45,4);
+ }
+ ctx.restore();
+}
+function drawRetroRock(ctx,cam,p,seed){const q=cam.project({...p,z:.025});if(!q||q.y<cam.horizon||q.x<0||q.x>ctx.canvas.width)return;
+ const r=Math.max(2.5,Math.min(22,70/q.depth));ctx.save();ctx.translate(q.x,q.y);ctx.fillStyle='#796c6844';ctx.beginPath();ctx.ellipse(1,2,r*1.25,r*.35,0,0,TAU);ctx.fill();ctx.fillStyle='#9c9c9a';ctx.strokeStyle='#6f6e74';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(-r*.6,-r*.7);ctx.lineTo(r*.38,-r*.9);ctx.lineTo(r,-r*.1);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#d3cbc1';ctx.fillRect(-r*.44,-r*.63,r*.6,Math.max(1,r*.14));ctx.restore();}
+function drawRetroScenery(ctx,cam,w,h){
+ const b=scene.bounds,cx=(b.xmin+b.xmax)/2,cy=(b.ymin+b.ymax)/2;
+ const ring=[[23,14],[-21,14],[23,-13],[-21,-15],[12,24],[-13,-24],[30,4],[-30,3]];
+ // Sort visible environmental objects from far to near.
+ const trees=ring.map(([x,y],i)=>({p:{x:x+cx*.1,y:y+cy*.1},i,depth:cam.coord({x:x+cx*.1,y:y+cy*.1,z:0}).z})).sort((a,b)=>b.depth-a.depth);
+ for(const t of trees)drawRetroTree(ctx,cam,t.p,t.i);
+ for(let i=0;i<30;i++){const a=i*2.39996,rr=17+(i%7)*2.3,p={x:Math.cos(a)*rr+cx*.1,y:Math.sin(a)*rr+cy*.1};
+   if(i%3===0)drawRetroRock(ctx,cam,p,i);
+   else{const pt=cam.project({...p,z:.016});if(!pt||pt.y<cam.horizon||pt.x<0||pt.x>w||pt.y>h)continue;const z=Math.max(1.5,Math.min(12,30/pt.depth));ctx.fillStyle=i%2?'#3c9e59':'#86b846';ctx.beginPath();ctx.arc(pt.x,pt.y,z,0,TAU);ctx.fill();if(i%4===0){ctx.fillStyle='#f9f4d6';ctx.fillRect(pt.x-z*.3,pt.y-z*.65,z*.6,z*.6);}}
+ }
+}
+function drawRobotAvatar(ctx,cam,s,h){
+ const base=cam.project({...s.pos,z:.04});if(!base)return;
+ const rh=Math.min(120,h*.25),rw=rh*(180/230);
+ const bob=s.phase.type==='move'?Math.sin((s.progress*12)*Math.PI)*2.0:0;
+ ctx.save();ctx.fillStyle='#453a3b48';ctx.beginPath();ctx.ellipse(base.x,base.y+6,rw*.46,10,0,0,TAU);ctx.fill();
+ ctx.translate(base.x,base.y+9+bob);
+ const delta=Math.max(-35,Math.min(35,signed(s.heading-camera.h)));
+ ctx.rotate(delta*D*.12);
+ if(robotArt.complete&&robotArt.naturalWidth){ctx.imageSmoothingEnabled=false;ctx.drawImage(robotArt,-rw/2,-rh,rw,rh);}else{
+  // Fallback maintains a visible directional robot before image decode.
+  ctx.fillStyle='#21588d';ctx.fillRect(-25,-53,50,40);ctx.fillStyle='#9baec4';ctx.beginPath();ctx.arc(0,-54,25,Math.PI,0);ctx.fill();ctx.fillStyle='#343c49';ctx.fillRect(-9,-14,18,16);
+ }
+ ctx.restore();
+}
+
 function drawWorld(s,dt){const {ctx,w,h}=canvas2d('world');ctx.clearRect(0,0,w,h);const cam=cameraPose(w,h,s,dt),hor=cam.horizon;
- const sky=ctx.createLinearGradient(0,0,0,Math.max(1,hor));sky.addColorStop(0,'#c6e7f8');sky.addColorStop(1,'#eff8f8');ctx.fillStyle=sky;ctx.fillRect(0,0,w,Math.max(0,hor));ctx.fillStyle='#e4e9d9';ctx.fillRect(0,Math.max(0,hor),w,h);line(ctx,{x:0,y:hor},{x:w,y:hor},'#bfd2ce',1);
- for(let x=-28;x<=28;x+=2)worldLine(ctx,cam,{x,y:-28,z:.01},{x,y:28,z:.01},'#b5c6b775',1);
- for(let y=-28;y<=28;y+=2)worldLine(ctx,cam,{x:-28,y,z:.01},{x:28,y,z:.01},'#b5c6b775',1);
+ // Illustrated retro landscape. All figure geometry is rendered AFTER the backdrop.
+ drawRetroBackground(ctx,w,h,cam);
+ drawRetroTerrain(ctx,cam,w,h);
+ drawRetroScenery(ctx,cam,w,h);
 
 const solid='#4c6475';
-for(const e of scene.extraLines){worldLine(ctx,cam,{...e.from,z:.03},{...e.to,z:.03},solid,3.3);if(e.arrows){const a=cam.project({...e.from,z:.08}),b=cam.project({...e.to,z:.08});if(a&&b){const h=Math.atan2(b.y-a.y,b.x-a.x)/D;arrow(ctx,b,h,solid,10);if(e.arrows==='both')arrow(ctx,a,h+180,solid,10);}}}
-for(const edge of scene.path)worldLine(ctx,cam,{...edge.from,z:.047},{...edge.to,z:.047},'#c6dfe8',3.2,[10,7]);
+for(const e of scene.extraLines){worldLine(ctx,cam,{...e.from,z:.03},{...e.to,z:.03},'#364d61',7);worldLine(ctx,cam,{...e.from,z:.032},{...e.to,z:.032},'#fff2d6',3.6);if(e.arrows){const a=cam.project({...e.from,z:.08}),b=cam.project({...e.to,z:.08});if(a&&b){const h=Math.atan2(b.y-a.y,b.x-a.x)/D;arrow(ctx,b,h,solid,10);if(e.arrows==='both')arrow(ctx,a,h+180,solid,10);}}}
+for(const edge of scene.path)worldLine(ctx,cam,{...edge.from,z:.047},{...edge.to,z:.047},'#e7fbff',4.3,[10,7]);
 for(const sg of s.segments){worldLine(ctx,cam,{...sg.from,z:.06},{...sg.to,z:.06},'#8fc8df',7);worldLine(ctx,cam,{...sg.from,z:.07},{...sg.to,z:.07},'#197eaf',3.5);}
 for(const t of s.turns)worldSector(ctx,cam,t);
 if(s.phase.type==='turn'){
@@ -225,8 +327,8 @@ if(s.phase.type==='turn'){
  worldLine(ctx,cam,{...p,z:.11},{x:p.x+f1.x*2,y:p.y+f1.y*2,z:.11},matched?'#27845c':inner?'#159b94':'#df9230',5);
 }
 for(const item of scene.labels)worldLabel(ctx,cam,item.pos,item.name,s.phase.type==='turn'&&Math.hypot(item.pos.x-s.pos.x,item.pos.y-s.pos.y)<.02,s.progress>=.999);
- // Turtle viewed from behind; its camera follows heading to keep the moving world legible.
- const base=cam.project({...s.pos,z:.03});if(base){ctx.save();ctx.translate(base.x,base.y);ctx.fillStyle='#35514233';ctx.beginPath();ctx.ellipse(0,4,28,10,0,0,TAU);ctx.fill();ctx.fillStyle='#69b453';ctx.strokeStyle='#346a48';ctx.lineWidth=2;for(const px of [-23,23])for(const py of [-10,9]){ctx.beginPath();ctx.ellipse(px,py,9,6,0,0,TAU);ctx.fill();ctx.stroke();}ctx.beginPath();ctx.ellipse(0,-28,11,12,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#92c75e';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,-12,26,20,0,0,TAU);ctx.fill();ctx.stroke();ctx.strokeStyle='#739946';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-15,-19);ctx.lineTo(0,-27);ctx.lineTo(15,-19);ctx.lineTo(18,-6);ctx.lineTo(0,4);ctx.lineTo(-18,-6);ctx.closePath();ctx.stroke();ctx.restore();}
+ // The camera looks over the small single-wheel robot, keeping the figure visible.
+ drawRobotAvatar(ctx,cam,s,h);
  const cx=w-30,cy=34;circle(ctx,{x:cx,y:cy},22,'#ffffffe9','#c9dbe3',1);const compass=180-camera.h;arrow(ctx,{x:cx+13*Math.cos(compass*D),y:cy+13*Math.sin(compass*D)},compass,'#c87826',9);label(ctx,'N',cx,cy+33,'#54748a',10);
 }
 function tick(now){const dt=clamp((now-lastTick)/1000,0,.07);lastTick=now;
