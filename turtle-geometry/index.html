@@ -15,6 +15,7 @@
 <main class="shell">
 <header><div><h1>Turtle Geometry</h1><p>Experience distance and turning angles by moving through a diagram.</p></div><div class="header-actions"><label class="figure-picker" for="figure">Figure <select id="figure" aria-label="Choose a geometry figure">
 <option value="parallel">Parallel lines + transversal</option>
+<option value="inPlace">Turn in place · 90°</option>
 <option value="segment">Line segment</option>
 <option value="ray">Ray</option>
 <option value="line">Line</option>
@@ -50,6 +51,7 @@
 const $=id=>document.getElementById(id), D=Math.PI/180, TAU=2*Math.PI;
 
 const figureDefinitions={
+ inPlace:{label:'Turn in place · 90°',start:{x:0,y:0},heading:0,labels:['A'],steps:[['turn',-90]],note:'The turtle remains at A. Ray AB marks its original direction; ray AC marks the final direction. Watch the rotation sweep out ∠BAC from 0° to 90° without traveling any distance.'},
  parallel:{label:'Parallel lines + transversal',start:{x:-7,y:2},heading:0,labels:['S','A','B','E'],steps:[['move',4],['turn',37],['move',5],['turn',-37],['move',4]],note:'Opposite 37° turns restore the initial direction. These are rotation angles, not the obtuse angles formed by the segments.'},
  segment:{label:'Line segment',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'A segment has two endpoints. Watch its length accumulate as the turtle travels from A to B.'},
  ray:{label:'Ray',start:{x:-3,y:0},heading:0,labels:['A','B'],steps:[['move',6]],note:'Ray AB begins at A, passes through B, and continues indefinitely. The turtle travels six units of it.'},
@@ -76,11 +78,16 @@ function buildScene(key){
    current=p;points.push({...p});labels.push({pos:{...p},name:newName});nextIndex++;
   }else{
    const left=value<0,direction=left?'left':'right',amount=Math.abs(value);
-   phases.push({type:'turn',point:{...current},heading,sweep:value,duration:Math.max(1.9,amount/33+1),name:`Turn ${direction} at ${name}`,subtitle:`${amount}° ${left?'counterclockwise':'clockwise'}`,description:`The starting ray stays fixed as the turtle turns ${direction}. Watch the sector and angle measure grow from 0° to ${amount}°.`});
+   phases.push({type:'turn',point:{...current},heading,sweep:value,duration:Math.max(1.9,amount/33+1),name:key==='inPlace'?`Rotate at ${name} without moving`:`Turn ${direction} at ${name}`,subtitle:`${amount}° ${left?'counterclockwise':'clockwise'}`,description:key==='inPlace'?`The turtle stays at ${name}. Ray AB stays fixed while the turtle turns toward ray AC. Watch the angle at ${name} grow from 0° to ${amount}°.`:`The starting ray stays fixed as the turtle turns ${direction}. Watch the sector and angle measure grow from 0° to ${amount}°.`});
    heading+=value;
   }
  }
  let extras=[];
+ if(key==='inPlace'){
+  const a={...def.start},b={x:a.x+4,y:a.y},c={x:a.x,y:a.y+4};
+  extras=[{from:a,to:b,arrows:'end'},{from:a,to:c,arrows:'end'}];
+  labels.push({pos:b,name:'B'},{pos:c,name:'C'});
+ }
  if(key==='line'){extras=[{from:{x:-5,y:0},to:{x:5,y:0},arrows:'both'}];}
  if(key==='ray'){extras=[{from:{...points[0]},to:{x:points[1].x+2,y:points[1].y},arrows:'end'}];}
  if(key==='parallel'){
@@ -90,7 +97,7 @@ function buildScene(key){
   const p=points[1];extras=[{from:{x:p.x-11,y:p.y},to:{x:p.x+11,y:p.y}},{from:{x:p.x,y:p.y-11},to:{x:p.x,y:p.y+11}}];
  }
  const unique=[];for(const l of labels)if(!unique.some(q=>q.name===l.name))unique.push(l);
- const boundsPoints=[...points,...((key==='line'||key==='ray')?extras.flatMap(e=>[e.from,e.to]):[])],xs=boundsPoints.map(p=>p.x),ys=boundsPoints.map(p=>p.y),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+ const boundsPoints=[...points,...((key==='line'||key==='ray'||key==='inPlace')?extras.flatMap(e=>[e.from,e.to]):[])],xs=boundsPoints.map(p=>p.x),ys=boundsPoints.map(p=>p.y),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
  let t=0;for(const p of phases){p.start=t;t+=p.duration;p.end=t;}
  return {key,label:def.label,note:def.note,points,labels:unique,path:points.slice(1).map((to,i)=>({from:points[i],to})),extraLines:extras,bounds:{xmin,xmax,ymin,ymax},start:{...def.start},startHeading:def.heading,phases,total:t};
 }
