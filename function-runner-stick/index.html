@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Function Runner — Stick Figure — Graph Workshop v0.1</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Function Runner — Stick Figure — Graph Workshop v0.2</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e7eef1;color:#233951;font:15px system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:14px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:clamp(23px,3vw,34px);margin:0;letter-spacing:-1px}small{color:#5b7082}.toolbar,.foot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}button,select{font:inherit;background:white;border:1px solid #aebfca;color:#233951;border-radius:8px;padding:9px 13px;cursor:pointer}button:hover{background:#edf6ff}button:focus-visible,select:focus-visible{outline:3px solid #de9e29}button.active{background:#dce9fc;border-color:#5078b6;font-weight:650}.primary{background:#f8cd62;border-color:#c09b3b;font-weight:750}.primary:hover{background:#ffe29a}button:disabled{opacity:.45;cursor:default}.spacer{flex:1}.stage{position:relative;border:2px solid #8196aa;border-radius:12px;overflow:hidden;background:#fff;height:clamp(330px,69vh,760px)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.hud:empty{display:none}.hud{position:absolute;top:12px;right:12px;background:#fffef4e8;border:1px solid #aebfca;border-radius:8px;padding:8px 12px;pointer-events:none;max-width:65%;font-weight:650}.foot{justify-content:space-between}#hint{flex:1;min-width:180px;color:#4a6275}#seek{flex:1;min-width:90px;accent-color:#466e9f}#timeline{display:flex;align-items:center;gap:9px;flex:1;min-width:200px}#timeline:not(.show){opacity:.45}#pause{min-width:72px}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.chip{font-size:11px;background:#fff;border:1px solid #c7d2dd;border-radius:5px;padding:3px 6px}.chip.current{background:#f8cd62;border-color:#c09b3b}.chips[hidden]{display:none}.status{font-variant-numeric:tabular-nums;color:#5b7082;font-size:12px}#tools{display:flex;flex-wrap:wrap;gap:6px}.note{font-size:12px;color:#657888;margin:5px 0} @media(max-width:600px){main{padding:8px}button,select{padding:8px 10px;font-size:13px}.stage{height:57vh}.toolbar{gap:5px}}
-</style></head><body><main><header><div><h1>Function Runner — Stick Figure <small style="font-size:13px;letter-spacing:0">v0.1 · testing</small></h1><small>Draw a graph. See how he gets across it.</small></div><select id="preset" aria-label="Example graphs"><option value="">Examples…</option></select></header>
+</style></head><body><main><header><div><h1>Function Runner — Stick Figure <small style="font-size:13px;letter-spacing:0">v0.2 · testing</small></h1><small>Draw a graph. See how he gets across it.</small></div><select id="preset" aria-label="Example graphs"><option value="">Examples…</option></select></header>
 <div class="toolbar"><div id="tools"><button data-tool="draw" class="active">Draw</button><button data-tool="segment">Segment</button><button data-tool="point">Point</button><button data-tool="move">Move</button><button data-tool="erase">Erase</button></div><button id="undo">Undo</button><button id="clear">Clear</button><span class="spacer"></span><button id="edit" disabled>Edit graph</button><button class="primary" id="run">▶ Run</button><button id="pause" disabled>Pause</button><button id="replay" disabled>Replay</button></div>
 <div class="stage"><canvas id="canvas" aria-label="Graph drawing and animated playback area"></canvas><div class="hud" id="hud">Draw a path</div></div>
 <div class="foot"><div id="hint">Drag to draw a curve. Leave empty space to create a break.</div><div id="timeline"><input type="range" id="seek" disabled min="0" max="1000" value="0" aria-label="Animation timeline"><span class="status" id="clock"></span></div><label><input id="quadrant" type="checkbox"> First quadrant only</label><label><input id="grid" type="checkbox" checked> Grid</label><label><input id="snap" type="checkbox"> Snap to grid</label><label><input id="beats" type="checkbox"> Show movements</label></div><div id="chips" class="chips" hidden></div><p class="note" hidden>The same coordinate plane is used for drawing and playback. Graph segments and isolated points remain unchanged during animation. Jumps and falls are character movements, not graph connections. Paths are traversed from their leftmost starting component; reverse-directed strokes are normalized by their endpoints. Undo restores the previous edit.</p></main>
@@ -81,9 +81,9 @@ const E=(function engine(){
   const b=next.pts[0],dx=b.x-last.x,dy=b.y-last.y,gap=dist(last,b);
   if(gap<.10)continue;
   if(dx<-.15){hold("look",last,.4);fail(last,"Next path starts behind the runner",.15);break}
-  hold("prepare",last,.22+Math.min(.12,mishaps*.04));
+  hold("prepare",last,.32+Math.min(.12,mishaps*.04));
   const reachable=dx<=3.55&&dy<=2.4&&dy>=-4.5&&gap<=4.25;
-  if(reachable){add("jump",last,b,clamp(.55+gap*.22,.65,1.4),{arc:Math.max(.85,1+gap*.22)});hold("land",b,.24)}
+  if(reachable){add("jump",last,b,clamp(.55+gap*.22,.65,1.4),{arc:Math.max(.85,1+gap*.22)});hold("land",b,.38)}
   else{const end=p(last.x+Math.min(2.65,Math.max(.55,dx*.52)),last.y-.95);add("miss",last,end,.8,{arc:1.35});fail(end,"Gap is out of reach",.85);break}
  }
  // Group adjacent locomotion clips into acting beats, preserving the exact graph geometry.
@@ -187,16 +187,52 @@ function joint(root,target,L1,L2,bend){
 function blendRig(a,b,w){
  const pt=(x,y)=>x.map((v,i)=>lerp(v,y[i],w));return {H:pt(a.H,b.H),F:a.F.map((x,i)=>pt(x,b.F[i])),A:a.A.map((x,i)=>pt(x,b.A[i])),lean:lerp(a.lean,b.lean,w),spin:b.spin,wall:b.wall};
 }
+
+// Normalized keyframes: hip x/y, lean, rear/front foot x/y, rear/front hand x/y.
+const actionFrames={
+ run:[[0,-38,15,-19,0,19,-2,23,-51,-19,-48],[0,-37,13,-9,0,21,-8,17,-43,-18,-56],[0,-39,12,3,0,8,-19,0,-42,1,-66],[0,-41,14,15,0,-12,-15,-18,-50,23,-61],[0,-38,15,19,-2,-19,0,-19,-48,23,-51],[0,-37,13,21,-8,-9,0,-18,-56,17,-43],[0,-39,12,8,-19,3,0,1,-66,0,-42],[0,-41,14,-12,-15,15,0,23,-61,-18,-50]],
+ struggle:[[-2,-32,37,-17,0,15,-5,34,-57,3,-43],[0,-35,40,-4,0,4,-24,11,-43,40,-70],[-2,-32,37,15,-5,-17,0,3,-43,34,-57],[0,-35,40,4,-24,-4,0,40,-70,11,-43]],
+ downhill:[[-3,-38,-10,-22,0,22,-2,-27,-48,17,-65],[0,-38,-5,-4,0,10,-18,-6,-46,21,-52],[-3,-38,-10,22,-2,-22,0,17,-65,-27,-48],[0,-38,-5,10,-18,-4,0,21,-52,-6,-46]],
+ brace:[[0,-40,10,-13,0,14,-3,-15,-50,25,-58],[-5,-33,-8,-12,0,21,0,-32,-60,32,-60],[-12,-25,-33,5,0,27,0,-42,-49,12,-39]],
+ slide:[[-11,-25,-34,7,0,29,0,-40,-45,11,-37],[-10,-27,-42,6,0,30,0,-43,-57,15,-35],[-12,-22,-32,10,0,26,0,-36,-40,17,-49],[-10,-26,-39,5,0,29,0,-45,-53,9,-35]],
+ climb:[[-29,-7,17,0,23,0,-2,0,-39,0,-12],[-25,-9,22,0,13,0,3,0,-47,0,-22],[-29,-7,17,0,-2,0,23,0,-12,0,-39],[-25,-9,22,0,3,0,13,0,-22,0,-47]],
+ crest:[[-23,-15,45,-10,18,1,-4,2,-46,8,-29],[-13,-24,57,-17,1,15,-12,26,-38,22,-46],[-2,-35,30,-15,0,13,-8,31,-59,3,-48],[0,-39,14,-15,0,13,-3,20,-48,-15,-52]],
+ prepare:[[0,-39,13,-13,0,15,0,-15,-48,20,-56],[-5,-30,25,-13,0,12,0,-24,-41,-17,-47],[-9,-22,37,-12,0,9,0,-34,-34,-28,-40],[0,-42,27,-14,0,5,0,24,-88,34,-76]],
+ jump:[[0,-42,27,-14,0,5,0,24,-88,34,-76],[2,-38,20,-24,-10,18,-18,27,-87,36,-64],[0,-31,10,-15,-18,22,-27,13,-77,33,-71],[0,-34,-4,-16,-10,22,-13,-17,-78,32,-61],[0,-39,-9,-12,0,19,0,-22,-62,30,-57]],
+ land:[[0,-39,-9,-12,0,19,0,-22,-62,30,-57],[5,-25,31,-13,0,18,0,30,-45,37,-32],[8,-19,48,-12,0,14,0,37,-28,26,-38],[4,-32,26,-17,0,11,0,22,-49,-14,-44],[0,-38,15,-19,0,19,-2,23,-51,-19,-48]],
+ recover:[[-11,-25,-34,7,0,29,0,-40,-45,11,-37],[-4,-22,14,-12,0,20,0,31,-45,-34,-47],[5,-30,31,-16,0,9,-7,33,-58,-16,-47],[0,-38,15,-19,0,19,-2,23,-51,-19,-48]],
+ wobble:[[0,-40,0,0,0,14,-10,-35,-65,35,-65],[-6,-35,-20,0,0,20,-16,-35,-50,30,-85],[7,-35,25,0,0,-12,-14,-35,-86,42,-48],[-2,-39,-7,0,0,12,-8,-32,-64,31,-61],[0,-39,7,0,0,10,-7,-18,-49,23,-54]],
+ slip:[[0,-39,15,-13,0,14,0,-15,-48,20,-55],[-6,-32,-22,-6,-7,23,-3,-36,-77,25,-77],[5,-22,-39,-19,-10,29,-13,-37,-52,31,-73],[0,-28,-10,-19,-6,19,-6,-31,-83,32,-81]],
+ realize:[[0,-38,10,-12,0,13,0,-17,-48,19,-55],[-3,-41,-10,-12,0,13,0,-24,-85,29,-87],[0,-38,-12,-12,0,13,0,-24,-90,30,-90]],
+ fall:[[0,-33,0,-20,-6,19,-6,-32,-85,32,-80],[0,-29,15,-24,-14,16,-3,-27,-74,32,-90],[0,-30,-10,-12,-4,24,-15,-35,-88,25,-72],[0,-33,12,-20,-15,20,-3,-27,-73,33,-90],[0,-33,5,-20,-6,19,-6,-32,-85,32,-80]],
+ splat:[[-18,-33,42,-35,0,-5,-3,11,-72,16,-51],[-20,-27,63,-37,0,-5,0,18,-52,20,-34],[-20,-26,58,-36,0,-6,0,18,-51,21,-35],[-18,-29,52,-34,0,-5,0,17,-59,19,-38]],
+ peel:[[-18,-29,52,-34,0,-5,0,17,-59,19,-38],[-24,-31,20,-33,0,-7,0,10,-67,-4,-52],[-12,-27,38,-25,0,2,-6,23,-51,27,-47],[0,-39,14,-16,0,11,-3,22,-48,-16,-52]],
+ faceplant:[[-24,-10,87,-65,0,-54,-2,17,0,23,-4],[-23,-8,89,-64,0,-54,-2,19,0,25,-1],[-23,-8,89,-64,0,-54,-2,19,0,25,-1]],
+ getup:[[-23,-8,89,-64,0,-54,-2,19,0,25,-1],[-14,-14,72,-53,0,-32,0,25,-1,13,0],[-7,-21,45,-26,0,12,0,25,-2,18,-8],[0,-31,30,-12,0,12,0,20,-35,-8,-33],[0,-39,14,-16,0,11,-3,22,-48,-16,-52]],
+ look:[[0,-39,12,-12,0,12,0,-14,-49,20,-55],[3,-34,29,-12,0,12,0,26,-77,15,-43],[3,-34,29,-12,0,12,0,26,-77,15,-43]]
+};
+function keyPose(q,type=q.type,u=q.u){
+ const name=type==="miss"?"jump":type,frames=actionFrames[name];if(!frames)return rigPose(q,type,u);
+ const step={run:1.45,struggle:1.05,downhill:1.65,climb:1.15,slide:1.8}[name],d=(q.clip.travel||0)+(q.clip.len||0)*u;
+ const f=step?((d/step)%1+1)%1:clamp(u,0,1),pos=f*(step?frames.length:frames.length-1),i=Math.min(frames.length-1,Math.floor(pos)),a=frames[i],b=frames[step?(i+1)%frames.length:Math.min(i+1,frames.length-1)],w=smooth(pos-i),v=a.map((n,j)=>lerp(n,b[j],w));
+ const P={H:v.slice(0,2),lean:v[2],F:[v.slice(3,5),v.slice(5,7)],A:[v.slice(7,9),v.slice(9,11)],spin:0,wall:name==="climb"};
+ if(["run","struggle","downhill","slide","brace","recover","crest","prepare","land"].includes(name)){
+  const slope=-Math.tan(clamp(q.ang||0,-.85,.85));for(const foot of P.F)foot[1]+=slope*foot[0];P.lean+=clamp((q.ang||0)*13,-13,13);
+ }
+ if(name==="fall")P.spin=Math.PI*2*u;
+ if(step&&q.anticipation&&name!=="climb"&&name!=="slide"){P.lean+=8*q.anticipation;P.A[1][0]+=12*q.anticipation}
+ return P;
+}
 function animatedRig(q){
- const c=q.clip,loc=["run","struggle","downhill","slide","climb"],before=c.beatEnd-q.t,after=q.t-c.beatStart;let P=rigPose(q);
+ const c=q.clip,loc=["run","struggle","downhill","slide","climb"],before=c.beatEnd-q.t,after=q.t-c.beatStart;let P=keyPose(q);
  if(loc.includes(q.type)){
-  if(c.nextBeat==="slide"&&q.type!=="slide"&&before<.32)P=blendRig(P,rigPose(q,"brace",1-before/.32),smooth(1-before/.32));
-  if(c.previousBeat==="slide"&&q.type!=="slide"&&after<.4)P=blendRig(rigPose(q,"recover",after/.4),P,smooth(after/.4));
-  if(["climb","struggle"].includes(c.previousBeat)&&["run","downhill"].includes(q.type)&&after<.38)P=blendRig(rigPose(q,"crest",after/.38),P,smooth(after/.38));
+  if(c.nextBeat==="slide"&&q.type!=="slide"&&before<.32)P=blendRig(P,keyPose(q,"brace",1-before/.32),smooth(1-before/.32));
+  if(c.previousBeat==="slide"&&q.type!=="slide"&&after<.4)P=blendRig(keyPose(q,"recover",after/.4),P,smooth(after/.4));
+  if(["climb","struggle"].includes(c.previousBeat)&&["run","downhill"].includes(q.type)&&after<.38)P=blendRig(keyPose(q,"crest",after/.38),P,smooth(after/.38));
  }
  if(c.previousBeat&&after<.18&&!["fall","splat","faceplant"].includes(q.type)&&c.previousBeat!=="fall"){
   let prev=null;for(let i=c.index-1;i>=0;i--){if(script.clips[i].t+script.clips[i].d<=c.beatStart+.0001){prev=script.clips[i];break}}
-  if(prev){P=blendRig(rigPose({...q,clip:prev,ang:prev.ang||0,u:1,t:prev.t+prev.d},prev.type,1),P,smooth(after/.18))}
+  if(prev){P=blendRig(keyPose({...q,clip:prev,ang:prev.ang||0,u:1,t:prev.t+prev.d},prev.type,1),P,smooth(after/.18))}
  }
  return P;
 }
