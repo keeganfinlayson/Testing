@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Function Runner — Stick Figure — Graph Workshop v0.2</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Function Runner — Stick Figure — Graph Workshop v0.3</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e7eef1;color:#233951;font:15px system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:14px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:clamp(23px,3vw,34px);margin:0;letter-spacing:-1px}small{color:#5b7082}.toolbar,.foot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}button,select{font:inherit;background:white;border:1px solid #aebfca;color:#233951;border-radius:8px;padding:9px 13px;cursor:pointer}button:hover{background:#edf6ff}button:focus-visible,select:focus-visible{outline:3px solid #de9e29}button.active{background:#dce9fc;border-color:#5078b6;font-weight:650}.primary{background:#f8cd62;border-color:#c09b3b;font-weight:750}.primary:hover{background:#ffe29a}button:disabled{opacity:.45;cursor:default}.spacer{flex:1}.stage{position:relative;border:2px solid #8196aa;border-radius:12px;overflow:hidden;background:#fff;height:clamp(330px,69vh,760px)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.hud:empty{display:none}.hud{position:absolute;top:12px;right:12px;background:#fffef4e8;border:1px solid #aebfca;border-radius:8px;padding:8px 12px;pointer-events:none;max-width:65%;font-weight:650}.foot{justify-content:space-between}#hint{flex:1;min-width:180px;color:#4a6275}#seek{flex:1;min-width:90px;accent-color:#466e9f}#timeline{display:flex;align-items:center;gap:9px;flex:1;min-width:200px}#timeline:not(.show){opacity:.45}#pause{min-width:72px}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.chip{font-size:11px;background:#fff;border:1px solid #c7d2dd;border-radius:5px;padding:3px 6px}.chip.current{background:#f8cd62;border-color:#c09b3b}.chips[hidden]{display:none}.status{font-variant-numeric:tabular-nums;color:#5b7082;font-size:12px}#tools{display:flex;flex-wrap:wrap;gap:6px}.note{font-size:12px;color:#657888;margin:5px 0} @media(max-width:600px){main{padding:8px}button,select{padding:8px 10px;font-size:13px}.stage{height:57vh}.toolbar{gap:5px}}
-</style></head><body><main><header><div><h1>Function Runner — Stick Figure <small style="font-size:13px;letter-spacing:0">v0.2 · testing</small></h1><small>Draw a graph. See how he gets across it.</small></div><select id="preset" aria-label="Example graphs"><option value="">Examples…</option></select></header>
+</style></head><body><main><header><div><h1>Function Runner — Stick Figure <small style="font-size:13px;letter-spacing:0">v0.3 · testing</small></h1><small>Draw a graph. See how he gets across it.</small></div><select id="preset" aria-label="Example graphs"><option value="">Examples…</option></select></header>
 <div class="toolbar"><div id="tools"><button data-tool="draw" class="active">Draw</button><button data-tool="segment">Segment</button><button data-tool="point">Point</button><button data-tool="move">Move</button><button data-tool="erase">Erase</button></div><button id="undo">Undo</button><button id="clear">Clear</button><span class="spacer"></span><button id="edit" disabled>Edit graph</button><button class="primary" id="run">▶ Run</button><button id="pause" disabled>Pause</button><button id="replay" disabled>Replay</button></div>
 <div class="stage"><canvas id="canvas" aria-label="Graph drawing and animated playback area"></canvas><div class="hud" id="hud">Draw a path</div></div>
 <div class="foot"><div id="hint">Drag to draw a curve. Leave empty space to create a break.</div><div id="timeline"><input type="range" id="seek" disabled min="0" max="1000" value="0" aria-label="Animation timeline"><span class="status" id="clock"></span></div><label><input id="quadrant" type="checkbox"> First quadrant only</label><label><input id="grid" type="checkbox" checked> Grid</label><label><input id="snap" type="checkbox"> Snap to grid</label><label><input id="beats" type="checkbox"> Show movements</label></div><div id="chips" class="chips" hidden></div><p class="note" hidden>The same coordinate plane is used for drawing and playback. Graph segments and isolated points remain unchanged during animation. Jumps and falls are character movements, not graph connections. Paths are traversed from their leftmost starting component; reverse-directed strokes are normalized by their endpoints. Undo restores the previous edit.</p></main>
@@ -138,115 +138,117 @@ function background(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0
  if(!$("grid").checked)return;const l=$("quadrant").checked?0:cam.x-W/(2*S),r=cam.x+W/(2*S),b=$("quadrant").checked?0:cam.y-H/(2*S),t=cam.y+H/(2*S);ctx.font="11px system-ui";ctx.fillStyle="#536e82";for(let x=Math.ceil(l);x<=r;x++){line(p(x,b),p(x,t),x===0?"#657c91":"#819bb52d",x===0?1.8:1);if(x%2===0){const a=screen(p(x,0));ctx.fillText(x,a.x+3,clamp(a.y+14,13,H-5))}}for(let y=Math.ceil(b);y<=t;y++){line(p(l,y),p(r,y),y===0?"#657c91":"#819bb52d",y===0?1.8:1);if(y!==0&&y%2===0){const a=screen(p(0,y));ctx.fillText(y,clamp(a.x+5,4,W-22),a.y-3)}}}
 function graph(){ctx.lineCap="round";ctx.lineJoin="round";for(const x of asymptotes){ctx.setLineDash([6,6]);line(p(x,cam.y-H/S),p(x,cam.y+H/S),"#758c9c",1.5);ctx.setLineDash([])}const all=extendedPaths().concat(drag&&["draw","segment"].includes(drag.tool)?[{pts:drag.pts}]:[]);for(const s of all){if(!s.pts.length)continue;const a=screen(s.pts[0]);if(s.pts.length===1){ctx.beginPath();ctx.arc(a.x,a.y,6,0,Math.PI*2);ctx.fillStyle="#653fa5";ctx.fill();ctx.strokeStyle="white";ctx.lineWidth=1.5;ctx.stroke()}else{ctx.beginPath();ctx.moveTo(a.x,a.y);for(const q of s.pts.slice(1)){const b=screen(q);ctx.lineTo(b.x,b.y)}ctx.strokeStyle="#ffffffcc";ctx.lineWidth=8;ctx.stroke();ctx.strokeStyle="#6945b5";ctx.lineWidth=3.5;ctx.stroke()}}}
 
-const lerp=(a,b,t)=>a+(b-a)*t, smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-function rigPose(q,type=q.type,u=q.u){
- const c=q.clip,phase=((c.travel||0)+(c.len||0)*u)/1.5,ang=q.ang||0,slope=-Math.tan(clamp(ang,-.8,.8));
- let H=[0,-41],lean=12,F=[[-10,0],[10,0]],A=[[-16,-46],[18,-48]],spin=0,wall=false;
- const g=(x,y=0)=>[x,y+slope*x];
- const gait=(f,amp,lift)=>{f=((f%1)+1)%1;return f<.5?[amp*(1-4*f),0]:[amp*(-1+4*(f-.5)),-lift*Math.sin(Math.PI*(f-.5)*2)]};
- const a=Math.sin(phase*2*Math.PI),b=Math.cos(phase*2*Math.PI);
- if(["run","struggle","downhill"].includes(type)){
-  const e=type==="struggle"?1:0,d=type==="downhill"?1:0;
-  F=[gait(phase,18-5*e+2*d,16+5*e),gait(phase+.5,18-5*e+2*d,16+5*e)].map(f=>g(...f));H=[0,-37+2*Math.cos(phase*4*Math.PI)];lean=12+24*e-22*d+clamp(ang*12,-12,12);A=[[-a*23+8,-48-10*e],[a*23+8,-48-10*e]];
-  if(q.anticipation){lean+=8*q.anticipation;A[1][0]+=12*q.anticipation}
- }else if(type==="climb"){
-  wall=true;H=[-24,-5];lean=12;F=[[-2,15+a*11],[-2,15-a*11]];A=[[0,-43+b*12],[0,-43-b*12]];
- }else if(type==="slide"){
-  H=[-11,-24];lean=-35;F=[g(8),g(27,-1)];A=[[-40,-45],[10,-37]];
- }else if(type==="brace"){
-  H=[-6,-33];lean=-20;F=[g(-8),g(16)];A=[[-32,-62],[32,-58]];
- }else if(type==="recover"){
-  const z=smooth(u);H=[-8*(1-z),-27-12*z];lean=lerp(-30,12,z);F=[g(-12),g(19-8*z)];A=[[-30+18*z,-58],[29-12*z,-58]];
- }else if(type==="crest"){
-  H=[-4,-32-8*smooth(u)];lean=lerp(35,12,smooth(u));F=[g(-15),g(13,-7*Math.sin(Math.PI*u))];A=[[9,-65],[27,-53]];
- }else if(type==="prepare"){
-  const z=smooth(u);H=[-7*z,-40+18*z];lean=10+30*z;F=[g(-9),g(10)];A=[[-23-8*z,-45+10*z],[-17-12*z,-43+10*z]];
- }else if(type==="jump"||type==="miss"){
-  const z=Math.sin(Math.PI*u);H=[0,-40+8*z];lean=lerp(28,-12,u);F=[[-21+8*u,-4-15*z],[19-5*u,-10-18*z]];A=[[5+20*z,-76-8*z],[28,-65-9*z]];
- }else if(type==="land"){
-  const z=Math.sin(Math.PI*Math.pow(u,.65));H=[3,-40+21*z];lean=12+38*z;F=[g(-11),g(14)];A=[[25,-58+21*z],[32,-52+18*z]];
- }else if(["wobble","slip","look","realize"].includes(type)){
-  const w=Math.sin(q.t*15)*(1-.5*u);H=[w*4,-40];lean=w*18;F=[[0,0],[15,-9-4*w]];A=[[-35,-63+w*11],[37,-63-w*11]];
-  if(type==="realize"){A=[[-27,-94],[27,-94]];lean=-12}if(type==="look"){lean=26;A=[[24,-86],[12,-42]];F=[[-8,0],[8,0]]}
- }else if(type==="fall"){
-  H=[0,-33];lean=14*Math.sin(q.t*8);F=[[-19,-6-10*Math.sin(q.t*17)],[19,-6+10*Math.sin(q.t*17)]];A=[[-30,-81+13*Math.sin(q.t*19)],[30,-81-13*Math.sin(q.t*19)]];spin=2*Math.PI*u;
- }else if(type==="splat"){
-  H=[-18,-33];lean=42;F=[[-35,0],[-5,-3]];A=[[11,-72],[16,-51]];
- }else if(type==="peel"){
-  H=[lerp(-18,0,u),lerp(-33,-40,u)];lean=lerp(42,8,u);F=[[-18,0],[8,0]];A=[[lerp(12,-15,u),-57],[lerp(16,18,u),-48]];
- }else if(type==="faceplant"||type==="getup"){
-  const z=type==="getup"?smooth(u):0;H=[lerp(-24,0,z),lerp(-10,-41,z)];lean=lerp(87,12,z);F=[[lerp(-65,-13,z),0],[lerp(-55,9,z),-3]];A=[[lerp(17,-15,z),lerp(0,-47,z)],[lerp(23,20,z),lerp(-4,-49,z)]];
- }
- return {H,F,A,lean,spin,wall};
-}
-// Constant-length upper and lower limbs with inverse kinematics.
+
+// Independent action rig v0.3. Coordinates are in screen-space rig units, with y down.
+const lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},TAU=2*Math.PI,RAD=Math.PI/180;
+const cycle=x=>((x%1)+1)%1;
+const blendPoint=(a,b,w)=>a.map((x,i)=>lerp(x,b[i],w));
+const addP=(a,b)=>[a[0]+b[0],a[1]+b[1]];
 function joint(root,target,L1,L2,bend){
- let dx=target[0]-root[0],dy=target[1]-root[1],d=Math.hypot(dx,dy);if(d<.001){dx=0;dy=1;d=1}const ux=dx/d,uy=dy/d,D=clamp(d,Math.abs(L1-L2)+.01,L1+L2-.01),along=(L1*L1-L2*L2+D*D)/(2*D),off=Math.sqrt(Math.max(0,L1*L1-along*along))*bend;
+ let dx=target[0]-root[0],dy=target[1]-root[1],d=Math.hypot(dx,dy);if(d<.001){dx=0;dy=1;d=1}
+ const ux=dx/d,uy=dy/d,D=clamp(d,Math.abs(L1-L2)+.01,L1+L2-.01),along=(L1*L1-L2*L2+D*D)/(2*D),off=Math.sqrt(Math.max(0,L1*L1-along*along))*bend;
  return [[root[0]+ux*along-uy*off,root[1]+uy*along+ux*off],[root[0]+ux*D,root[1]+uy*D]];
 }
-function blendRig(a,b,w){
- const pt=(x,y)=>x.map((v,i)=>lerp(v,y[i],w));return {H:pt(a.H,b.H),F:a.F.map((x,i)=>pt(x,b.F[i])),A:a.A.map((x,i)=>pt(x,b.A[i])),lean:lerp(a.lean,b.lean,w),spin:b.spin,wall:b.wall};
-}
-
-// Normalized keyframes: hip x/y, lean, rear/front foot x/y, rear/front hand x/y.
-const actionFrames={
- run:[[0,-38,15,-19,0,19,-2,23,-51,-19,-48],[0,-37,13,-9,0,21,-8,17,-43,-18,-56],[0,-39,12,3,0,8,-19,0,-42,1,-66],[0,-41,14,15,0,-12,-15,-18,-50,23,-61],[0,-38,15,19,-2,-19,0,-19,-48,23,-51],[0,-37,13,21,-8,-9,0,-18,-56,17,-43],[0,-39,12,8,-19,3,0,1,-66,0,-42],[0,-41,14,-12,-15,15,0,23,-61,-18,-50]],
- struggle:[[-2,-32,37,-17,0,15,-5,34,-57,3,-43],[0,-35,40,-4,0,4,-24,11,-43,40,-70],[-2,-32,37,15,-5,-17,0,3,-43,34,-57],[0,-35,40,4,-24,-4,0,40,-70,11,-43]],
- downhill:[[-3,-38,-10,-22,0,22,-2,-27,-48,17,-65],[0,-38,-5,-4,0,10,-18,-6,-46,21,-52],[-3,-38,-10,22,-2,-22,0,17,-65,-27,-48],[0,-38,-5,10,-18,-4,0,21,-52,-6,-46]],
- brace:[[0,-40,10,-13,0,14,-3,-15,-50,25,-58],[-5,-33,-8,-12,0,21,0,-32,-60,32,-60],[-12,-25,-33,5,0,27,0,-42,-49,12,-39]],
- slide:[[-11,-25,-34,7,0,29,0,-40,-45,11,-37],[-10,-27,-42,6,0,30,0,-43,-57,15,-35],[-12,-22,-32,10,0,26,0,-36,-40,17,-49],[-10,-26,-39,5,0,29,0,-45,-53,9,-35]],
- climb:[[-29,-7,17,0,23,0,-2,0,-39,0,-12],[-25,-9,22,0,13,0,3,0,-47,0,-22],[-29,-7,17,0,-2,0,23,0,-12,0,-39],[-25,-9,22,0,3,0,13,0,-22,0,-47]],
- crest:[[-23,-15,45,-10,18,1,-4,2,-46,8,-29],[-13,-24,57,-17,1,15,-12,26,-38,22,-46],[-2,-35,30,-15,0,13,-8,31,-59,3,-48],[0,-39,14,-15,0,13,-3,20,-48,-15,-52]],
- prepare:[[0,-39,13,-13,0,15,0,-15,-48,20,-56],[-5,-30,25,-13,0,12,0,-24,-41,-17,-47],[-9,-22,37,-12,0,9,0,-34,-34,-28,-40],[0,-42,27,-14,0,5,0,24,-88,34,-76]],
- jump:[[0,-42,27,-14,0,5,0,24,-88,34,-76],[2,-38,20,-24,-10,18,-18,27,-87,36,-64],[0,-31,10,-15,-18,22,-27,13,-77,33,-71],[0,-34,-4,-16,-10,22,-13,-17,-78,32,-61],[0,-39,-9,-12,0,19,0,-22,-62,30,-57]],
- land:[[0,-39,-9,-12,0,19,0,-22,-62,30,-57],[5,-25,31,-13,0,18,0,30,-45,37,-32],[8,-19,48,-12,0,14,0,37,-28,26,-38],[4,-32,26,-17,0,11,0,22,-49,-14,-44],[0,-38,15,-19,0,19,-2,23,-51,-19,-48]],
- recover:[[-11,-25,-34,7,0,29,0,-40,-45,11,-37],[-4,-22,14,-12,0,20,0,31,-45,-34,-47],[5,-30,31,-16,0,9,-7,33,-58,-16,-47],[0,-38,15,-19,0,19,-2,23,-51,-19,-48]],
- wobble:[[0,-40,0,0,0,14,-10,-35,-65,35,-65],[-6,-35,-20,0,0,20,-16,-35,-50,30,-85],[7,-35,25,0,0,-12,-14,-35,-86,42,-48],[-2,-39,-7,0,0,12,-8,-32,-64,31,-61],[0,-39,7,0,0,10,-7,-18,-49,23,-54]],
- slip:[[0,-39,15,-13,0,14,0,-15,-48,20,-55],[-6,-32,-22,-6,-7,23,-3,-36,-77,25,-77],[5,-22,-39,-19,-10,29,-13,-37,-52,31,-73],[0,-28,-10,-19,-6,19,-6,-31,-83,32,-81]],
- realize:[[0,-38,10,-12,0,13,0,-17,-48,19,-55],[-3,-41,-10,-12,0,13,0,-24,-85,29,-87],[0,-38,-12,-12,0,13,0,-24,-90,30,-90]],
- fall:[[0,-33,0,-20,-6,19,-6,-32,-85,32,-80],[0,-29,15,-24,-14,16,-3,-27,-74,32,-90],[0,-30,-10,-12,-4,24,-15,-35,-88,25,-72],[0,-33,12,-20,-15,20,-3,-27,-73,33,-90],[0,-33,5,-20,-6,19,-6,-32,-85,32,-80]],
- splat:[[-18,-33,42,-35,0,-5,-3,11,-72,16,-51],[-20,-27,63,-37,0,-5,0,18,-52,20,-34],[-20,-26,58,-36,0,-6,0,18,-51,21,-35],[-18,-29,52,-34,0,-5,0,17,-59,19,-38]],
- peel:[[-18,-29,52,-34,0,-5,0,17,-59,19,-38],[-24,-31,20,-33,0,-7,0,10,-67,-4,-52],[-12,-27,38,-25,0,2,-6,23,-51,27,-47],[0,-39,14,-16,0,11,-3,22,-48,-16,-52]],
- faceplant:[[-24,-10,87,-65,0,-54,-2,17,0,23,-4],[-23,-8,89,-64,0,-54,-2,19,0,25,-1],[-23,-8,89,-64,0,-54,-2,19,0,25,-1]],
- getup:[[-23,-8,89,-64,0,-54,-2,19,0,25,-1],[-14,-14,72,-53,0,-32,0,25,-1,13,0],[-7,-21,45,-26,0,12,0,25,-2,18,-8],[0,-31,30,-12,0,12,0,20,-35,-8,-33],[0,-39,14,-16,0,11,-3,22,-48,-16,-52]],
- look:[[0,-39,12,-12,0,12,0,-14,-49,20,-55],[3,-34,29,-12,0,12,0,26,-77,15,-43],[3,-34,29,-12,0,12,0,26,-77,15,-43]]
-};
-function keyPose(q,type=q.type,u=q.u){
- const name=type==="miss"?"jump":type,frames=actionFrames[name];if(!frames)return rigPose(q,type,u);
- const step={run:1.45,struggle:1.05,downhill:1.65,climb:1.15,slide:1.8}[name],d=(q.clip.travel||0)+(q.clip.len||0)*u;
- const f=step?((d/step)%1+1)%1:clamp(u,0,1),pos=f*(step?frames.length:frames.length-1),i=Math.min(frames.length-1,Math.floor(pos)),a=frames[i],b=frames[step?(i+1)%frames.length:Math.min(i+1,frames.length-1)],w=smooth(pos-i),v=a.map((n,j)=>lerp(n,b[j],w));
- const P={H:v.slice(0,2),lean:v[2],F:[v.slice(3,5),v.slice(5,7)],A:[v.slice(7,9),v.slice(9,11)],spin:0,wall:name==="climb"};
- if(["run","struggle","downhill","slide","brace","recover","crest","prepare","land"].includes(name)){
-  const slope=-Math.tan(clamp(q.ang||0,-.85,.85));for(const foot of P.F)foot[1]+=slope*foot[0];P.lean+=clamp((q.ang||0)*13,-13,13);
+function freshPose(q,type=q.type,u=q.u){
+ const angle=clamp(q.ang||0,-Math.PI/2,Math.PI/2),T=[Math.cos(angle),-Math.sin(angle)],N=[-Math.sin(angle),-Math.cos(angle)];
+ const terrain=(s,h=0)=>[T[0]*s+N[0]*h,T[1]*s+N[1]*h];
+ const k=clamp(S/45,.55,1.45)*.94,units=S/k,travel=(q.clip.travel||0)+(q.clip.len||0)*u;
+ const pose=(H,lean,F,A,spin=0,wall=false)=>({H,lean,F,A,spin,wall});
+ // Arm targets are offsets from the shoulder; upper arm and forearm fold forward, not backward.
+ const arm=(swing,flex=82)=>[18*Math.sin(swing*RAD)+19*Math.sin((swing+flex)*RAD),18*Math.cos(swing*RAD)+19*Math.cos((swing+flex)*RAD)];
+ const neutral=()=>pose([0,-40],6,[terrain(-8),terrain(8)],[arm(-10),arm(5)]);
+ if(["run","struggle","downhill"].includes(type)){
+  const uphill=type==="struggle",down=type==="downhill",stride=uphill?1.28:down?1.9:1.62,stance=uphill?.52:.43,ph=cycle(travel/stride),span=stride*units*stance/2,lift=uphill?15:down?12:17;
+  const foot=f=>{f=cycle(f);if(f<stance)return terrain(span-f/stance*2*span,0);const z=(f-stance)/(1-stance);return terrain(lerp(-span,span,smooth(z)),lift*Math.pow(Math.sin(Math.PI*z),1.25))};
+  const F=[foot(ph),foot(ph+.5)],bob=2.6*Math.cos(TAU*2*(ph-.22)),base=uphill?35:39;
+  const H=[N[0]*base*.33,-base-bob+Math.min(5,Math.abs(angle)*5)];
+  const swing=Math.cos(TAU*ph)*(uphill?37:42),lean=uphill?26:down?3:12;
+  return pose(H,lean+clamp(angle*11,-10,13),F,[arm(-swing-8,80),arm(swing-8,80)]);
  }
- if(name==="fall")P.spin=Math.PI*2*u;
- if(step&&q.anticipation&&name!=="climb"&&name!=="slide"){P.lean+=8*q.anticipation;P.A[1][0]+=12*q.anticipation}
- return P;
+ if(type==="climb"){
+  const ph=cycle(travel/1.05),step=1.05*units*.48;
+  const contact=(f,base,lift)=>{f=cycle(f);if(f<.55)return terrain(base+step/2-step*f/.55,0);const z=(f-.55)/.45;return terrain(base-step/2+step*smooth(z),lift*Math.sin(Math.PI*z))};
+  const H=terrain(-6,28),lean=angle>1?16:26,Sh=[H[0]+32*Math.sin(lean*RAD),H[1]-32*Math.cos(lean*RAD)];
+  const hands=[contact(ph+.5,36,9),contact(ph,36,9)].map(h=>[h[0]-Sh[0],h[1]-Sh[1]]);
+  return pose(H,lean,[contact(ph,-17,8),contact(ph+.5,-17,8)],hands,0,true);
+ }
+ if(type==="slide"){
+  const w=Math.sin(travel*9),H=terrain(-10,25+w*1.5);
+  return pose(H,-33+w*4,[terrain(6),terrain(25)],[arm(-65,25),arm(34,25)]);
+ }
+ if(type==="brace"){
+  const z=smooth(u);return pose(terrain(-4*z,39-12*z),lerp(10,-28,z),[terrain(-13+17*z),terrain(13+11*z)],[arm(-25-35*z,40),arm(30,40)]);
+ }
+ if(type==="recover"){
+  const z=smooth(u);return pose(terrain(-9*(1-z),25+14*z),lerp(-33,12,z),[terrain(6-21*z),terrain(24-9*z,8*Math.sin(Math.PI*z))],[arm(-60+35*z,45),arm(30-15*z,65)]);
+ }
+ if(type==="crest"){
+  const z=smooth(u);return pose([lerp(-19,0,z),lerp(-21,-39,z)],lerp(43,10,z),[terrain(-16),terrain(10,14*Math.sin(Math.PI*z))],[arm(20-40*z,55),arm(42-25*z,65)]);
+ }
+ if(type==="prepare"){
+  const z=smooth(u);return pose([-7*z,-40+18*z],8+25*z,[terrain(-10),terrain(12)],[arm(-10-56*z,75-45*z),arm(4-64*z,75-45*z)]);
+ }
+ if(type==="jump"||type==="miss"){
+  const z=Math.sin(Math.PI*u),launch=Math.min(1,u/.22),reach=smooth((u-.55)/.45);
+  return pose([0,-40+10*z],lerp(30,-7,reach),[[-13-12*z,-5-15*z],[12+10*z,-3-23*z]],[arm(45-55*reach,55+20*reach),arm(35-32*reach,50)],0);
+ }
+ if(type==="land"){
+  const z=Math.sin(Math.PI*smooth(u));return pose([5*z,-39+19*z],lerp(4,12,u)+34*z,[terrain(-12),terrain(13)],[arm(12+30*z,70-15*z),arm(-4+35*z,80-15*z)]);
+ }
+ if(type==="wobble"){
+  const w=Math.sin(u*TAU*1.5)*(1-u),h=8+8*Math.abs(w);
+  return pose([w*5,-38],w*23,[[0,0],[12,-h]],[arm(-78+w*28,10),arm(65+w*27,15)]);
+ }
+ if(type==="slip"){
+  const z=smooth(u);return pose([lerp(0,-5,z),-39+12*z],lerp(12,-35,z),[terrain(-9-8*z,9*z),terrain(12+11*z,5*z)],[arm(-20-75*z,40),arm(10+100*z,20)]);
+ }
+ if(type==="realize"||type==="look"){
+  const z=smooth(u);return pose([0,-40],type==="look"?22*z:-15*z,[terrain(-9),terrain(10)],[arm(type==="look"?-15:-80*z,type==="look"?80:10),arm(type==="look"?60*z:95*z,55)]);
+ }
+ if(type==="fall"){
+  const w=Math.sin(q.t*18);return pose([0,-33],w*12,[[-17,-2-11*Math.max(w,0)],[18,-3+11*Math.min(w,0)]],[arm(-105+35*w,32),arm(110-35*w,32)],TAU*u);
+ }
+ if(type==="splat"){
+  const z=smooth(u/.3);return pose([-20,-35+8*z],lerp(35,67,z),[[-36,0],[-9,0]],[arm(65,28),arm(90,25)]);
+ }
+ if(type==="peel"){
+  const z=smooth(u);return pose([lerp(-20,0,z),lerp(-27,-39,z)],lerp(67,12,z),[[-28+16*z,0],[-9+21*z,0]],[arm(65-70*z,50),arm(90-75*z,55)]);
+ }
+ if(type==="faceplant"||type==="getup"){
+  const z=type==="getup"?smooth(u):0;return pose([lerp(-28,0,z),lerp(-10,-39,z)],lerp(88,12,z),[[lerp(-68,-10,z),0],[lerp(-58,12,z),0]],[arm(10-25*z,45+30*z),arm(22-10*z,45+30*z)]);
+ }
+ return neutral();
+}
+function blendRig(a,b,w){
+ return {H:blendPoint(a.H,b.H,w),lean:lerp(a.lean,b.lean,w),F:a.F.map((x,i)=>blendPoint(x,b.F[i],w)),A:a.A.map((x,i)=>blendPoint(x,b.A[i],w)),spin:b.spin,wall:b.wall};
 }
 function animatedRig(q){
- const c=q.clip,loc=["run","struggle","downhill","slide","climb"],before=c.beatEnd-q.t,after=q.t-c.beatStart;let P=keyPose(q);
+ const c=q.clip,after=q.t-c.beatStart,before=c.beatEnd-q.t,loc=["run","struggle","downhill","slide","climb"];let P=freshPose(q);
  if(loc.includes(q.type)){
-  if(c.nextBeat==="slide"&&q.type!=="slide"&&before<.32)P=blendRig(P,keyPose(q,"brace",1-before/.32),smooth(1-before/.32));
-  if(c.previousBeat==="slide"&&q.type!=="slide"&&after<.4)P=blendRig(keyPose(q,"recover",after/.4),P,smooth(after/.4));
-  if(["climb","struggle"].includes(c.previousBeat)&&["run","downhill"].includes(q.type)&&after<.38)P=blendRig(keyPose(q,"crest",after/.38),P,smooth(after/.38));
+  if(c.nextBeat==="slide"&&q.type!=="slide"&&before<.30)P=blendRig(P,freshPose(q,"brace",1-before/.30),smooth(1-before/.30));
+  if(c.previousBeat==="slide"&&q.type!=="slide"&&after<.38)P=blendRig(freshPose(q,"recover",after/.38),P,smooth(after/.38));
+  if(c.previousBeat==="climb"&&["run","downhill"].includes(q.type)&&after<.42)P=blendRig(freshPose(q,"crest",after/.42),P,smooth(after/.42));
  }
- if(c.previousBeat&&after<.18&&!["fall","splat","faceplant"].includes(q.type)&&c.previousBeat!=="fall"){
-  let prev=null;for(let i=c.index-1;i>=0;i--){if(script.clips[i].t+script.clips[i].d<=c.beatStart+.0001){prev=script.clips[i];break}}
-  if(prev){P=blendRig(keyPose({...q,clip:prev,ang:prev.ang||0,u:1,t:prev.t+prev.d},prev.type,1),P,smooth(after/.18))}
+ if(c.previousBeat&&after<.12&&!["fall","splat","faceplant"].includes(q.type)&&c.previousBeat!=="fall"){
+  let prev;for(let i=c.index-1;i>=0;i--){if(script.clips[i].t+script.clips[i].d<=c.beatStart+.0001){prev=script.clips[i];break}}
+  if(prev)P=blendRig(freshPose({...q,clip:prev,ang:prev.ang||0,t:prev.t+prev.d},prev.type,1),P,smooth(after/.12));
  }
  return P;
 }
 function runner(q){
- const v=screen(q),P=animatedRig(q),k=clamp(S/45,.55,1.45)*.94,ink="#18212d",back="#586474",H=P.H,a=P.lean*Math.PI/180,Sh=[H[0]+32*Math.sin(a),H[1]-32*Math.cos(a)],head=[Sh[0]+13*Math.sin(a),Sh[1]-13*Math.cos(a)];
- const legs=P.F.map(f=>joint(H,f,24,25,-1)),arms=P.A.map((h,i)=>joint(Sh,h,18,19,i?1:-1));
+ const v=screen(q),P=animatedRig(q),k=clamp(S/45,.55,1.45)*.94,H=P.H,a=P.lean*RAD,Sh=[H[0]+32*Math.sin(a),H[1]-32*Math.cos(a)],head=[Sh[0]+13*Math.sin(a),Sh[1]-13*Math.cos(a)];
+ const legs=P.F.map(f=>joint(H,f,24,25,-1)),arms=P.A.map(h=>joint(Sh,addP(Sh,h),18,19,1));
  const path=(pts,w,col)=>{ctx.beginPath();ctx.lineWidth=w;ctx.strokeStyle=col;ctx.lineCap="round";ctx.lineJoin="round";pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke()};
- const circle=(p,r,col)=>{ctx.beginPath();ctx.fillStyle=col;ctx.arc(p[0],p[1],r,0,Math.PI*2);ctx.fill()};
+ const circle=(p,r,col)=>{ctx.beginPath();ctx.fillStyle=col;ctx.arc(p[0],p[1],r,0,TAU);ctx.fill()};
+ const ink="#17212c",far="#8d9bab",near="#263c50",jointFar="#c1ccd6",jointNear="#7294ae";
  ctx.save();ctx.translate(v.x,v.y);ctx.scale(k,k);if(P.spin){ctx.translate(0,-33);ctx.rotate(P.spin);ctx.translate(0,33)}
- const drawLeg=(i,col)=>{const [kn,foot]=legs[i];path([H,kn,foot],5.6,col);path([foot,[foot[0]+(P.wall?2:8),foot[1]+(P.wall?6:0)]],4.5,col)};
- const drawArm=(i,col)=>{const [el,hand]=arms[i];path([Sh,el,hand],4.6,col);circle(hand,2.8,col)};
- drawLeg(0,back);drawArm(0,back);path([H,Sh],7.6,ink);drawLeg(1,ink);drawArm(1,ink);circle(head,11.8,ink);
- ctx.save();ctx.translate(...head);ctx.rotate(a*.45);path([[2,-2],[8,-4]],1.8,"#fff");ctx.restore();
- if(["slide","splat","land"].includes(q.type)){ctx.globalAlpha=.45*(q.type==="slide"?1:Math.sin(Math.PI*q.u));for(let i=0;i<4;i++){const z=(q.t*3+i*.25)%1;path([[-7-z*25,-z*8],[-15-z*25,-z*8-2]],1.6,"#7d8790")}ctx.globalAlpha=1}ctx.restore();
+ const limb=(root,j,end,i,width)=>{const col=i?near:far,mark=i?jointNear:jointFar;path([root,j,end],width+2,"#f8fbfc");path([root,j,end],width,col);circle(j,width*.57,ink);circle(j,width*.28,mark)};
+ const leg=i=>{const [kn,f]=legs[i];limb(H,kn,f,i,5.8);const a=q.ang||0,tip=P.wall?[f[0]+3,f[1]+5]:[f[0]+8*Math.cos(a),f[1]-8*Math.sin(a)];path([f,tip],4.8,i?near:far)};
+ const arm=i=>{const [el,h]=arms[i];limb(Sh,el,h,i,4.8);circle(h,3.1,i?near:far)};
+ leg(0);arm(0);path([H,Sh],8.1,ink);leg(1);arm(1);circle(H,4.6,ink);circle(Sh,4.6,ink);circle(head,11.8,ink);
+ ctx.save();ctx.translate(...head);ctx.rotate(a*.45);path([[2,-2],[8,["fall","realize","slip"].includes(q.type)?0:-4]],1.8,"#fff");ctx.restore();
+ if(["slide","splat","land"].includes(q.type)){ctx.globalAlpha=.38*(q.type==="slide"?1:Math.sin(Math.PI*q.u));for(let i=0;i<4;i++){const z=(q.t*3+i*.25)%1;path([[-7-z*25,-z*8],[-15-z*25,-z*8-2]],1.6,"#7d8790")}ctx.globalAlpha=1}
+ ctx.restore();
 }
 function render(){if(!W||!H)return;ctx.clearRect(0,0,W,H);background();graph();if(mode==="edit"){$("hud").textContent=paths.length?paths.length+" path"+(paths.length===1?"":"s")+" · ready to run":"Draw a path";return}const q=sample(script,elapsed);if(!q)return;runner(q);$("hud").textContent=elapsed>=script.time&&script.failed?"Try again":"";$("seek").value=Math.round(elapsed/script.time*1000);$("clock").textContent=elapsed.toFixed(1)+" / "+script.time.toFixed(1)+" s";const chips=Array.from($("chips").children);let active=0;chips.forEach((el,i)=>{if(+el.dataset.start<=elapsed)active=i});chips.forEach((el,i)=>el.classList.toggle("current",i===active))}
 function frame(t){const dt=clamp((t-lastTime)/1000,0,.05);lastTime=t;if(mode==="play"&&playing){elapsed=Math.min(script.time,elapsed+dt);if(elapsed>=script.time){playing=false;$("pause").textContent="Play"}render()}requestAnimationFrame(frame)}
