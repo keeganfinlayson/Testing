@@ -182,14 +182,14 @@ function blend(A,B,w){if(w<=0)return A;if(w>=1)return B;const a=A.P,b=B.P,sh=pt(
 }
 const idle=V(5,[[-12,78,0,true],[13,78,0,true]],[[-20,-29],[21,-30]]);
 const crouch=V(24,[[-22,58,0,true],[24,58,0,true]],[[33,-27],[17,-19]]);
-const brace=V(20,[[-30,72,12,true],[21,72,0,true]],[[48,-48],[45,-31]]);
+const brace=V(20,[[-30,72,12,true],[21,72,0,true]],[[70,-48],[67,-31]]);
 const pull=V(36,[[-19,60,-90],[49,27,0]],[[49,-16],[18,-19]]);
 const kneel=V(50,[[-32,34,0,true],[29,36,0,true]],[[48,-4],[22,-6]]);
 const stand=V(15,[[-14,72,0,true],[23,72,0,true]],[[15,-23],[-15,-28]]);
 const panic=V(-12,[[-35,56,18],[35,45,-16]],[[-35,-91],[35,-91]]);
 const tuck=V(18,[[-21,21,25],[29,26,-12]],[[-18,-31],[28,-34]]);
 const spread=V(4,[[-45,56,15],[44,46,-12]],[[-38,-69],[51,-60]]);
-const impact=V(29,[[-33,63,0,true],[13,66,0,true]],[[47,-48],[48,-30]]);
+const impact=V(29,[[-33,63,0,true],[13,66,0,true]],[[74,-48],[73,-30]]);
 const peel=V(-20,[[-15,58,0,true],[29,61,0,true]],[[-27,-24],[32,-27]]);
 const stunned=V(-7,[[-15,78,0,true],[15,78,0,true]],[[15,-92],[26,-80]]);
 // Face-first pose uses a full-body rotation, preserving the approved head and limb artwork.
@@ -205,19 +205,19 @@ const runY=pose(0,'exaggerated').hip[1];
 function run(t,start,x0,speed=285,y=ground){const p=(t-start)/.8;return {rig:runRig(p),x:x0+speed*(t-start),y:y+pose(p,'exaggerated').hip[1]-ground,label:'Approved running cycle',phase:p}}
 const K=(t,q,label)=>[t,q.x,q.y,q.rig,label];
 function frame(t,keys){let j=1;while(j<keys.length-1&&t>keys[j][0])j++;const A=keys[j-1],B=keys[j],z=clamp((t-A[0])/(B[0]-A[0]),0,1),w=ease(z);return {rig:blend(A[3],B[3],w),x:mix(A[1],B[1],w),y:mix(A[2],B[2],w),label:A[4],phase:t/.8}}
-function wall(t){const u=clamp(t/1.6,0,1),x=-46,y=220-64*u,lean=-9,feet=[],hands=[];for(let i=0;i<2;i++){const p=mod(t/.8+i*.5),stance=.55,step=32;const slide=(f,base,lift)=>f<stance?[0,base+step*(f/stance-.5)]:[-lift*Math.sin(Math.PI*(f-stance)/(1-stance)),base+step*(.5-ease((f-stance)/(1-stance)))];const F=slide(p,37,12),H=slide(mod(p+.5),-60,9);feet.push([36+F[0],F[1],-90,p<stance]);hands.push([38+H[0],Math.max(88-y,H[1])])}return {rig:V(lean,feet,hands),x,y,label:'Alternating wall holds',phase:t/.8}}
+function wall(t){const u=clamp(t/1.6,0,1),x=-46,y=220-64*u,lean=-9,feet=[],hands=[];for(let i=0;i<2;i++){const p=mod(t/.8+i*.5),stance=.55,step=40*.8*stance;const slide=(f,base,lift)=>f<stance?[0,base+step*(f/stance-.5)]:[-lift*Math.sin(Math.PI*(f-stance)/(1-stance)),base+step*(.5-ease((f-stance)/(1-stance)))];const F=slide(p,37,12),H=slide(mod(p+.5),-60,9);feet.push([36+F[0],F[1],-90,p<stance]);hands.push([38+H[0],Math.max(88-y,H[1])])}return {rig:V(lean,feet,hands),x,y,label:'Alternating wall holds',phase:t/.8}}
 function crest(start){return [K(start,wall(1.6),'Reach the top edge'),[start+.28,-44,141,V(-4,[[34,53,-90],[34,8,-90]],[[44,-69],[44,-38]]),'Grip the top'],[start+.65,-29,107,V(27,[[22,53,-90],[40,25,-90]],[[30,-26],[39,-16]]),'Pull upward'],[start+1.02,-10,71,pull,'Leading knee over ledge'],[start+1.34,25,43,kneel,'Transfer weight'],[start+1.68,68,8,stand,'Stand and push off'],[start+2,128,80+runY-ground,runRig(0),'Resume running']]}
 function actionAt(t,k){t=clamp(t,0,durations[k]);if(k==='run')return run(t,0,-100);
  if(k==='climb'){if(t<.6)return run(t,0,-260,290);if(t<1.05)return frame(t,[K(.6,run(.6,0,-260,290),'Reach for wall'),K(1.05,wall(0),'Catch wall')]);if(t<2.65)return wall(t-1.05);if(t<4.65)return frame(t,crest(2.65));return run(t,4.65,128,285,80)}
  if(k==='crest'){if(t<.5)return wall(1.1+t);if(t<2.5)return frame(t,crest(.5));return run(t,2.5,128,285,80)}
- if(k==='fall'){if(t<.6)return run(t,0,-190,300);if(t<.95)return frame(t,[K(.6,run(.6,0,-190,300),'Lose footing'),[.95,30,210,panic,'Arms react / drop']]);if(t<2.15){const u=(t-.95)/1.2,rig=blend(panic,tuck,ease(clamp(u*3,0,1)));rig.rot=2*Math.PI*ease(u);return {rig,x:30+95*u,y:210+440*u*u,label:'Fall / forward tumble',phase:t/.8,wrap:true}}if(t<3.1)return frame(t,[[2.15,125,175,spread,'Reappear above lower path'],[2.50,167,263,prone,'Face-first landing'],[2.68,180,263,prone,'Brief recovery'],[2.9,194,255,handsKnees,'Push up'],[3.1,223,runY,runRig(0),'Resume running']]);return run(t,3.1,223)}
- if(k==='collision'){if(t<.65)return run(t,0,-310,300);if(t<2.75)return frame(t,[K(.65,run(.65,0,-310,300),'Approach wall'),[.88,-78,222,brace,'Brace too late'],[1.05,-71,238,impact,'Hands absorb impact'],[1.28,-70,239,impact,'Recoil'],[1.65,-103,235,peel,'Peel away'],[2,-120,216,stunned,'Shake it off'],[2.35,-132,216,idle,'Regain posture'],[2.75,-160,runY,runRig(0),'Run away']]);const q=run(t,2.75,-160,-250);q.mirror=true;return q}
- if(k==='faceplant'){if(t<.65)return run(t,0,-255,285);if(t<3.3)return frame(t,[K(.65,run(.65,0,-255,285),'Approach uneven ground'),[.85,-25,219,slip,'Trip'],[1.12,39,255,V(10,[[-25,64,18],[21,57,0]],[[-2,-25],[32,-18]],52),'Tip forward'],[1.32,90,263,prone,'Face-first landing'],[1.75,94,263,prone,'Pause'],[2.15,108,264,handsKnees,'Hands and knees'],[2.65,143,245,rise,'Push to standing'],[3,177,217,stand,'Regain balance'],[3.3,232,runY,runRig(0),'Resume running']]);return run(t,3.3,232)}
+ if(k==='fall'){if(t<.6)return run(t,0,-190,300);if(t<.95)return frame(t,[K(.6,run(.6,0,-190,300),'Lose footing'),[.95,30,210,panic,'Arms react / drop']]);if(t<2.15){const u=(t-.95)/1.2,rig=blend(panic,tuck,ease(clamp(u*3,0,1)));rig.rot=2*Math.PI*ease(u);return {rig,x:30+95*u,y:210+440*u*u,label:'Fall / forward tumble',phase:t/.8,wrap:true}}if(t<3.1)return frame(t,[[2.15,125,175,spread,'Reappear above lower path'],[2.50,167,256,prone,'Face-first landing'],[2.68,180,256,prone,'Brief recovery'],[2.9,194,255,handsKnees,'Push up'],[3.1,223,runY,runRig(0),'Resume running']]);return run(t,3.1,223)}
+ if(k==='collision'){if(t<.65)return run(t,0,-310,300);if(t<2.75)return frame(t,[K(.65,run(.65,0,-310,300),'Approach wall'),[.88,-82,222,brace,'Brace too late'],[1.05,-82,238,impact,'Hands absorb impact'],[1.28,-82,239,impact,'Recoil'],[1.65,-103,235,peel,'Peel away'],[2,-120,216,stunned,'Shake it off'],[2.35,-132,216,idle,'Regain posture'],[2.75,-160,runY,runRig(0),'Run away']]);const q=run(t,2.75,-160,-250);q.mirror=true;return q}
+ if(k==='faceplant'){if(t<.65)return run(t,0,-255,285);if(t<3.3)return frame(t,[K(.65,run(.65,0,-255,285),'Approach uneven ground'),[.85,-25,219,slip,'Trip'],[1.12,39,255,V(10,[[-25,64,18],[21,57,0]],[[-2,-25],[32,-18]],52),'Tip forward'],[1.32,90,256,prone,'Face-first landing'],[1.75,94,256,prone,'Pause'],[2.15,108,264,handsKnees,'Hands and knees'],[2.65,143,245,rise,'Push to standing'],[3,177,217,stand,'Regain balance'],[3.3,232,runY,runRig(0),'Resume running']]);return run(t,3.3,232)}
  if(k==='balance'){if(t<.6)return run(t,0,-230,270);if(t<2.8)return frame(t,[K(.6,run(.6,0,-230,270),'Approach narrow footing'),[.95,-15,216,edge,'Check the edge'],[1.35,-7,222,wobbleA,'Counterbalance backward'],[1.8,-7,222,wobbleB,'Counterbalance forward'],[2.18,-7,222,wobbleA,'Correct overshoot'],[2.5,-7,216,edge,'Steady supporting foot'],[2.8,18,runY,runRig(0),'Continue']]);return run(t,2.8,18)}
  if(t<.65)return run(t,0,-235,285);if(t<2)return frame(t,[K(.65,run(.65,0,-235,285),'Running approach'),[.85,5,229,slip,'Foot slips'],[1.05,53,232,catchStep,'Catch with long step'],[1.28,79,242,crouch,'Absorb stumble'],[1.6,110,226,stand,'Recover balance'],[2,186,runY,runRig(0),'Return to stride']]);return run(t,2,186);
 }
 function render(){const kind=$('motion').value,d=durations[kind],p=mod(time/d),t=p*d,Q=actionAt(t,kind),{rig,x,y}=Q;g.clearRect(0,0,900,500);g.fillStyle='#fff';g.fillRect(0,0,900,500);
- const climb=kind==='climb'||kind==='crest',fall=kind==='fall',cy=fall&&Q.wrap?clamp(y-240,0,500):0;
+ const climb=kind==='climb'||kind==='crest',fall=kind==='fall',cy=climb?Math.min(0,y-205):fall&&Q.wrap?clamp(y-240,0,500):0;
  g.save();g.translate(450-x,88-cy);
  const platform=(a,b,h)=>{g.fillStyle='#edf2f6';g.fillRect(a,h,b-a,400);stroke([[a,h],[b,h]],'#8295a6',2.5);for(let j=Math.ceil(a/42)*42;j<b-12;j+=42){g.fillStyle='#bcc8d3';g.fillRect(j,h+9,13,2)}};
  if(climb){platform(-1600,0,ground);platform(0,1700,80);stroke([[0,80],[0,ground]],'#8295a6',3)}
