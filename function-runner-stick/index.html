@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Function Runner — Stick Figure — Graph Workshop v0.3</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Function Runner — Stick Figure — Graph Workshop v0.4</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e7eef1;color:#233951;font:15px system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:14px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:clamp(23px,3vw,34px);margin:0;letter-spacing:-1px}small{color:#5b7082}.toolbar,.foot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}button,select{font:inherit;background:white;border:1px solid #aebfca;color:#233951;border-radius:8px;padding:9px 13px;cursor:pointer}button:hover{background:#edf6ff}button:focus-visible,select:focus-visible{outline:3px solid #de9e29}button.active{background:#dce9fc;border-color:#5078b6;font-weight:650}.primary{background:#f8cd62;border-color:#c09b3b;font-weight:750}.primary:hover{background:#ffe29a}button:disabled{opacity:.45;cursor:default}.spacer{flex:1}.stage{position:relative;border:2px solid #8196aa;border-radius:12px;overflow:hidden;background:#fff;height:clamp(330px,69vh,760px)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.hud:empty{display:none}.hud{position:absolute;top:12px;right:12px;background:#fffef4e8;border:1px solid #aebfca;border-radius:8px;padding:8px 12px;pointer-events:none;max-width:65%;font-weight:650}.foot{justify-content:space-between}#hint{flex:1;min-width:180px;color:#4a6275}#seek{flex:1;min-width:90px;accent-color:#466e9f}#timeline{display:flex;align-items:center;gap:9px;flex:1;min-width:200px}#timeline:not(.show){opacity:.45}#pause{min-width:72px}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.chip{font-size:11px;background:#fff;border:1px solid #c7d2dd;border-radius:5px;padding:3px 6px}.chip.current{background:#f8cd62;border-color:#c09b3b}.chips[hidden]{display:none}.status{font-variant-numeric:tabular-nums;color:#5b7082;font-size:12px}#tools{display:flex;flex-wrap:wrap;gap:6px}.note{font-size:12px;color:#657888;margin:5px 0} @media(max-width:600px){main{padding:8px}button,select{padding:8px 10px;font-size:13px}.stage{height:57vh}.toolbar{gap:5px}}
-</style></head><body><main><header><div><h1>Function Runner — Stick Figure <small style="font-size:13px;letter-spacing:0">v0.3 · testing</small></h1><small>Draw a graph. See how he gets across it.</small></div><select id="preset" aria-label="Example graphs"><option value="">Examples…</option></select></header>
+</style></head><body><main><header><div><h1>Function Runner — Stick Figure <small style="font-size:13px;letter-spacing:0">v0.4 · testing</small></h1><small>Draw a graph. See how he gets across it.</small></div><select id="preset" aria-label="Example graphs"><option value="">Examples…</option></select></header>
 <div class="toolbar"><div id="tools"><button data-tool="draw" class="active">Draw</button><button data-tool="segment">Segment</button><button data-tool="point">Point</button><button data-tool="move">Move</button><button data-tool="erase">Erase</button></div><button id="undo">Undo</button><button id="clear">Clear</button><span class="spacer"></span><button id="edit" disabled>Edit graph</button><button class="primary" id="run">▶ Run</button><button id="pause" disabled>Pause</button><button id="replay" disabled>Replay</button></div>
 <div class="stage"><canvas id="canvas" aria-label="Graph drawing and animated playback area"></canvas><div class="hud" id="hud">Draw a path</div></div>
 <div class="foot"><div id="hint">Drag to draw a curve. Leave empty space to create a break.</div><div id="timeline"><input type="range" id="seek" disabled min="0" max="1000" value="0" aria-label="Animation timeline"><span class="status" id="clock"></span></div><label><input id="quadrant" type="checkbox"> First quadrant only</label><label><input id="grid" type="checkbox" checked> Grid</label><label><input id="snap" type="checkbox"> Snap to grid</label><label><input id="beats" type="checkbox"> Show movements</label></div><div id="chips" class="chips" hidden></div><p class="note" hidden>The same coordinate plane is used for drawing and playback. Graph segments and isolated points remain unchanged during animation. Jumps and falls are character movements, not graph connections. Paths are traversed from their leftmost starting component; reverse-directed strokes are normalized by their endpoints. Undo restores the previous edit.</p></main>
@@ -139,7 +139,7 @@ function background(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0
 function graph(){ctx.lineCap="round";ctx.lineJoin="round";for(const x of asymptotes){ctx.setLineDash([6,6]);line(p(x,cam.y-H/S),p(x,cam.y+H/S),"#758c9c",1.5);ctx.setLineDash([])}const all=extendedPaths().concat(drag&&["draw","segment"].includes(drag.tool)?[{pts:drag.pts}]:[]);for(const s of all){if(!s.pts.length)continue;const a=screen(s.pts[0]);if(s.pts.length===1){ctx.beginPath();ctx.arc(a.x,a.y,6,0,Math.PI*2);ctx.fillStyle="#653fa5";ctx.fill();ctx.strokeStyle="white";ctx.lineWidth=1.5;ctx.stroke()}else{ctx.beginPath();ctx.moveTo(a.x,a.y);for(const q of s.pts.slice(1)){const b=screen(q);ctx.lineTo(b.x,b.y)}ctx.strokeStyle="#ffffffcc";ctx.lineWidth=8;ctx.stroke();ctx.strokeStyle="#6945b5";ctx.lineWidth=3.5;ctx.stroke()}}}
 
 
-// Independent action rig v0.3. Coordinates are in screen-space rig units, with y down.
+// Independent action rig v0.4. Coordinates are in screen-space rig units, with y down.
 const lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},TAU=2*Math.PI,RAD=Math.PI/180;
 const cycle=x=>((x%1)+1)%1;
 const blendPoint=(a,b,w)=>a.map((x,i)=>lerp(x,b[i],w));
@@ -152,18 +152,39 @@ function joint(root,target,L1,L2,bend){
 function freshPose(q,type=q.type,u=q.u){
  const angle=clamp(q.ang||0,-Math.PI/2,Math.PI/2),T=[Math.cos(angle),-Math.sin(angle)],N=[-Math.sin(angle),-Math.cos(angle)];
  const terrain=(s,h=0)=>[T[0]*s+N[0]*h,T[1]*s+N[1]*h];
- const k=clamp(S/45,.55,1.45)*.94,units=S/k,travel=(q.clip.travel||0)+(q.clip.len||0)*u;
+ const k=clamp(S/45,.55,1.45)*1.12,units=S/k,travel=(q.clip.travel||0)+(q.clip.len||0)*u;
  const pose=(H,lean,F,A,spin=0,wall=false)=>({H,lean,F,A,spin,wall});
  // Arm targets are offsets from the shoulder; upper arm and forearm fold forward, not backward.
  const arm=(swing,flex=82)=>[18*Math.sin(swing*RAD)+19*Math.sin((swing+flex)*RAD),18*Math.cos(swing*RAD)+19*Math.cos((swing+flex)*RAD)];
  const neutral=()=>pose([0,-40],6,[terrain(-8),terrain(8)],[arm(-10),arm(5)]);
  if(["run","struggle","downhill"].includes(type)){
-  const uphill=type==="struggle",down=type==="downhill",stride=uphill?1.28:down?1.9:1.62,stance=uphill?.52:.43,ph=cycle(travel/stride),span=stride*units*stance/2,lift=uphill?15:down?12:17;
-  const foot=f=>{f=cycle(f);if(f<stance)return terrain(span-f/stance*2*span,0);const z=(f-stance)/(1-stance);return terrain(lerp(-span,span,smooth(z)),lift*Math.pow(Math.sin(Math.PI*z),1.25))};
-  const F=[foot(ph),foot(ph+.5)],bob=2.6*Math.cos(TAU*2*(ph-.22)),base=uphill?35:39;
-  const H=[N[0]*base*.33,-base-bob+Math.min(5,Math.abs(angle)*5)];
-  const swing=Math.cos(TAU*ph)*(uphill?37:42),lean=uphill?26:down?3:12;
-  return pose(H,lean+clamp(angle*11,-10,13),F,[arm(-swing-8,80),arm(swing-8,80)]);
+  // Contact, compression, passing, toe-off, folded swing, forward reach.
+  // Phase is distance-driven; planted foot moves backward exactly as far as the root advances.
+  const uphill=type==="struggle",down=type==="downhill",stride=uphill?1.22:down?1.75:1.52;
+  const stance=uphill?.49:.42,ph=cycle(travel/stride),span=stride*units*stance/2;
+  const foot=f=>{
+   f=cycle(f);
+   if(f<stance){
+    const z=f/stance;
+    // Plant and roll through the ball of the foot near toe-off.
+    return terrain(span-2*span*z,0);
+   }
+   const z=(f-stance)/(1-stance);
+   // The heel folds up behind the hip, passes under it, then reaches forward.
+   const keys=[[0,-span,0],[.18,-span*.87,uphill?19:23],[.42,-span*.20,uphill?24:27],[.68,span*.58,uphill?18:15],[.86,span*.96,5],[1,span,0]];
+   let i=1;while(i<keys.length-1&&keys[i][0]<z)i++;
+   const A=keys[i-1],B=keys[i],w=smooth((z-A[0])/(B[0]-A[0]));
+   return terrain(lerp(A[1],B[1],w),lerp(A[2],B[2],w));
+  };
+  const F=[foot(ph),foot(ph+.5)];
+  const half=cycle(ph*2),compression=Math.exp(-Math.pow((half-.24)/.19,2)),flight=Math.exp(-Math.pow((half-.86)/.18,2));
+  const height=(uphill?36:40)-4.5*compression+2.5*flight;
+  const H=terrain(1.8*Math.sin(TAU*ph),height);
+  // Keep both ground targets within the leg's reach without changing segment length.
+  for(let pass=0;pass<3;pass++)for(const f of F){const dx=H[0]-f[0],dy=H[1]-f[1],d=Math.hypot(dx,dy);if(d>48){H[0]-=dx*(d-48)/d;H[1]-=dy*(d-48)/d}}
+  const swing=Math.cos(TAU*ph)*(uphill?35:43),lean=(uphill?28:down?8:19)+clamp(angle*10,-9,11);
+  // The forward knee and opposite arm advance together. Hands remain in a compact running arc.
+  return pose(H,lean,F,[arm(-swing-13,88),arm(swing-13,88)]);
  }
  if(type==="climb"){
   const ph=cycle(travel/1.05),step=1.05*units*.48;
@@ -236,8 +257,8 @@ function animatedRig(q){
  return P;
 }
 function runner(q){
- const v=screen(q),P=animatedRig(q),k=clamp(S/45,.55,1.45)*.94,H=P.H,a=P.lean*RAD,Sh=[H[0]+32*Math.sin(a),H[1]-32*Math.cos(a)],head=[Sh[0]+13*Math.sin(a),Sh[1]-13*Math.cos(a)];
- const legs=P.F.map(f=>joint(H,f,24,25,-1)),arms=P.A.map(h=>joint(Sh,addP(Sh,h),18,19,1));
+ const v=screen(q),P=animatedRig(q),k=clamp(S/45,.55,1.45)*1.12,H=P.H,a=P.lean*RAD,Sh=[H[0]+32*Math.sin(a),H[1]-32*Math.cos(a)],head=[Sh[0]+13*Math.sin(a),Sh[1]-13*Math.cos(a)];
+ const legs=P.F.map(f=>joint(H,f,24,25,-1)),arms=P.A.map(h=>joint(Sh,addP(Sh,h),18,19,-1));
  const path=(pts,w,col)=>{ctx.beginPath();ctx.lineWidth=w;ctx.strokeStyle=col;ctx.lineCap="round";ctx.lineJoin="round";pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke()};
  const circle=(p,r,col)=>{ctx.beginPath();ctx.fillStyle=col;ctx.arc(p[0],p[1],r,0,TAU);ctx.fill()};
  const ink="#17212c",far="#8d9bab",near="#263c50",jointFar="#c1ccd6",jointNear="#7294ae";
