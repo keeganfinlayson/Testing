@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arena runner — terrain motion studies v2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f5;color:#202b38;font:15px system-ui,sans-serif}main{max-width:950px;margin:26px auto;padding:0 16px}h1{font-size:24px;letter-spacing:-.6px;margin:0}header p{color:#5d6b7a;margin:6px 0 18px}.stage{background:white;border:1px solid #cbd4df;border-radius:14px;overflow:hidden}canvas{width:100%;display:block} .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-top:1px solid #e4e8ef}button,select{font:inherit;background:white;border:1px solid #b6c3d0;color:#233044;border-radius:7px;padding:8px 12px;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7ea8ec}input[type=range]{accent-color:#cb343c;vertical-align:middle}label{display:flex;gap:7px;align-items:center}#seek{width:100%}.timeline{padding:0 16px 16px}.meta{display:flex;justify-content:space-between;font-size:12px;color:#5d6b7a;font-variant-numeric:tabular-nums}.hint{font-size:13px;color:#5d6b7a;line-height:1.5}.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-1px}.near{background:#292b30}.far{background:#858a95}.wrap{background:#dc353d}footer{font-size:12px;line-height:1.55;color:#697583;margin-top:18px}a{color:#355f91}@media(max-width:550px){main{margin:15px auto}h1{font-size:20px}.controls{gap:10px}}
+</style><main><header><h1>Arena runner · Terrain motion studies v4</h1><p>Approved v9 character · upright uphill effort study</p></header><div class="stage"><canvas id="view" width="900" height="390" aria-label="Animated compact arena stick figure running"></canvas><div class="controls"><button id="play">Pause</button><button id="step">Next frame</button><label>Speed <input id="speed" type="range" min="0.15" max="1.5" step="0.05" value="1"><span id="speedLabel">1.00×</span></label><label>Motion <select id="motion"><option value="uphill" selected>Uphill run · 24°</option><option value="downhill">Downhill run · −24°</option><option value="skid">Run → skid → recover</option><option value="compare">Compare uphill and downhill</option><option value="exaggerated">Level run · approved v9</option></select></label><label><input id="guide" type="checkbox"> Motion guides</label></div><div class="timeline"><input id="seek" aria-label="Clip phase" type="range" min="0" max="1000" value="0"><div class="meta"><span id="phaseLabel">Near foot contact</span><span id="timeLabel">0% of clip</span></div></div></div><p class="hint"><span class="key near"></span>Near limbs <span class="key far"></span>Far limbs <span class="key wrap"></span>Wrist and ankle wraps. Turn on motion guides to trace the hand paths and see heel / toe contact. The slope and ground markers provide a motion reference. The skid sequence slows, slides and returns to running. Use the timeline to inspect individual poses.</p><footer>Movement references: <a href="https://www.adobe.com/uk/creativecloud/animation/discover/animation-run-cycle.html">Adobe run cycle</a> · <a href="https://htlin222.github.io/walk-cycle-animation/run/">data-driven running study</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/31289110/">bent-arm running research</a>. Data: Fukuchi, Fukuchi &amp; Duarte (2017), <a href="https://doi.org/10.7717/peerj.3298">running biomechanics</a> (CC BY 4.0), and CMU Graphics Lab motion capture, as processed in <a href="https://github.com/htlin222/walk-cycle-animation/blob/main/run/index.html">htlin222/walk-cycle-animation</a>. The measured curves were sampled at 25 evenly spaced phases, retargeted and modified for this character. Original rendering and contact solver. The incline and skid variants are original stylized adaptations of the v9 level-ground run; they are not independently measured slope motion data.</footer></main>
+<script>
+'use strict';
+const $=x=>document.getElementById(x), c=$('view'),g=c.getContext('2d'),T=2*Math.PI,R=Math.PI/180,period=.80,duty=.34,stride=240,span=stride*duty/2,ground=304;
+const mod=x=>((x%1)+1)%1,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,pt=(p,len,a)=>[p[0]+len*Math.sin(a),p[1]+len*Math.cos(a)];
+let time=0,last=null,paused=false;
+const ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
+function pulse(p,c,w){ const d=Math.min(Math.abs(mod(p-c)),1-Math.abs(mod(p-c))); if(d>=w) return 0; return Math.cos(d/w*Math.PI/2)**2 }
+function oldFoot(p){p=mod(p);const span=37,stride=185;if(p<duty)return [span-stride*p,0,true];const u=(p-duty)/(1-duty),v=1-u,delta=stride*(1-duty)/3;const x=v*v*v*(-span)+3*v*v*u*(-span-delta)+3*v*u*u*(span+delta)+u*u*u*span;const h=40*Math.pow(Math.sin(Math.PI*u),2)*(1+.15*Math.sin(T*u));return [x,h,false]}
+// Foot location is the nominal sole anchor. During contact the shoe rotates about a fixed heel or toe.
+function previousFoot(p){p=mod(p);let x,h=0,a,pivot,label;
+ if(p<duty){const z=p/duty;x=span-stride*p;
+  if(z<.19){a=-16*(1-ease(z/.19))*R;pivot=-9;label='Heel contact'}
+  else if(z<.68){a=0;pivot=0;label='Flat-foot load'}
+  else {a=39*ease((z-.68)/.32)*R;pivot=23;label='Toe-off'}
+  return {x,h,a,pivot,contact:true,label};
+ }
+ const u=(p-duty)/(1-duty),v=1-u,delta=stride*(1-duty)/3;
+ x=v*v*v*(-span)+3*v*v*u*(-span-delta)+3*v*u*u*(span+delta)+u*u*u*span;
+ h=31*Math.pow(Math.sin(Math.PI*u),2)*(1+.10*Math.sin(T*u));
+ if(u<.35){a=mix(39,55,ease(u/.35))*R;pivot=23;}
+ else if(u<.78){const w=ease((u-.35)/.43);a=mix(55,-16,w)*R;pivot=mix(23,-9,w);}
+ else {a=-16*R;pivot=-9;}
+ return {x,h,a,pivot,contact:false,label:'Swing'};
+}
+function foot(p){p=mod(p);let x,h=0,a,pivot,label;
+ if(p<duty){const z=p/duty;x=span-stride*p-16;
+  if(z<.19){a=-16*(1-ease(z/.19))*R;pivot=-9;label='Heel contact'}
+  else if(z<.68){a=0;pivot=0;label='Flat-foot load'}
+  else {a=39*ease((z-.68)/.32)*R;pivot=23;label='Toe-off'}
+  return {x,h,a,pivot,contact:true,label};
+ }
+ const u=(p-duty)/(1-duty),v=1-u,delta=stride*(1-duty)/3;
+ x=v*v*v*(-span)+3*v*v*u*(-span-delta)+3*v*u*u*(span+delta)+u*u*u*span-16;
+ h=35*Math.pow(Math.sin(Math.PI*u),1.5)*(1+.26*Math.sin(T*u));
+ if(u<.35){a=mix(39,55,ease(u/.35))*R;pivot=23;}
+ else if(u<.78){const w=ease((u-.35)/.43);a=mix(55,-16,w)*R;pivot=mix(23,-9,w);}
+ else {a=-16*R;pivot=-9;}
+ return {x,h,a,pivot,contact:false,label:'Swing'};
+}
+function ankle(F){const c=Math.cos(F.a),s=Math.sin(F.a);return [F.x+F.pivot-(F.pivot*c-10*s),ground-F.h-(F.pivot*s+10*c)]}
+function knee(h,f){const dx=f[0]-h[0],dy=f[1]-h[1],d=Math.hypot(dx,dy),l=42;if(d>2*l+1e-6)throw new Error('leg target exceeds reach');const k=Math.sqrt(Math.max(0,l*l-d*d/4));return [h[0]+dx/2+dy/d*k,h[1]+dy/2-dx/d*k]}
+function proceduralPose(phase,style='action'){
+ const p=mod(phase),q=T*p,old=style==='previous',action=true;
+ const height=old?71+3.5*Math.cos(2*T*(p-.43))+7*(pulse(p,.45,.07)+pulse(p,.95,.07)):87-4*(pulse(p,.105,.145)+pulse(p,.605,.145))+2*(pulse(p,.42,.08)+pulse(p,.92,.08));
+ const hip=[0,ground-height];
+ const sh=[24+1.5*Math.sin(2*q),hip[1]-55];
+ const body={hip,sh,head:[sh[0]+12,sh[1]-43],limbs:[]};
+ for(let i=0;i<2;i++){
+  const ph=mod(p+i*.5),F=old?previousFoot(ph):foot(ph),f=ankle(F),root=[sh[0]+(i?2:-2),sh[1]+(i?-1:1)];
+  const k=knee(hip,f);
+  // Preserve the approved exaggerated shoulder and elbow timing exactly.
+  const wave=Math.cos(T*(ph+.04)),shoulder=(-12-66*wave)*R;
+  const flex=(86-13*Math.cos(T*(ph+.025))+3*Math.sin(T*ph))*R;
+  const el=pt(root,29,shoulder),hand=pt(el,26,shoulder+flex);
+  body.limbs.push({f,k,root,el,hand,contact:F.contact,shoe:F});
+ }
+ return body;
+}
+// Numerical trajectories extracted from the RUN.run record of the linked source.
+const curves={
+ hip:[37.486,35.558,35.272,34.26,29.677,22.486,13.766,4.806,-2.55,-6.766,-7.707,-6.411,-3.885,-0.764,3.679,10.991,21.346,32.711,42.145,48.357,51.516,52.006,49.813,45.505,40.909],
+ knee:[11.356,19.143,31.892,41.672,43.893,40.739,33.964,25.178,16.908,13.263,17.624,29.094,44.627,61.477,77.912,92.495,102.905,107.061,103.933,94.385,80.141,62.485,42.784,24.15,12.456],
+ ankle:[1.818,-0.34,4.362,12.762,19.376,22.399,19.491,9.41,-5.357,-18.123,-22.942,-21.621,-19.883,-19.432,-17.991,-14.35,-9.968,-6.369,-3.803,-1.941,-0.896,0.34,2.027,2.87,2.937],
+ tilt:[5.684,3.401,2.587,3.08,4.189,4.933,5.727,6.779,8.233,9.596,9.997,9.091,7.052,4.519,2.946,2.907,3.667,4.557,5.234,5.853,6.93,8.328,9.365,9.331,7.991],
+ pelvis:[.019,-.009,-.038,-.052,-.052,-.039,-.018,.006,.029,.044,.05,.045,.03,.005,-.024,-.047,-.054,-.048,-.031,-.007,.017,.036,.047,.048,.039],
+ thorax:[8.87,10.24,12.12,13.45,14.16,14.36,13.81,12.67,11.25,9.76,8.78,8.71,9.18,9.61,9.96,10.65,11.76,12.55,12.4,11.69,10.67,9.31,8.35,8.3,8.49],
+ head:[-2.31,-.88,.51,.22,-.15,.61,1.28,1.37,1.51,1.74,1.76,1.19,.16,-.18,.3,.09,-.81,-1.05,-.82,-.76,-.54,-.22,-.23,-.83,-1.94],
+ arm:[-39.09,-35.97,-31.7,-25.54,-19.08,-14.32,-11.27,-9.26,-8.18,-7.87,-8.13,-9.28,-11.5,-14.34,-17.45,-21.25,-25.99,-30.64,-34.15,-36.94,-39.53,-41.51,-42.65,-42.91,-41.67],
+ flex:[59.24,61.55,65.15,72.25,81.25,90.01,98.06,104.07,107.18,108.43,107.79,104.25,98.2,90.45,81.66,73.19,66.29,61.93,60.19,59.13,57.46,56.33,56,55.81,56.84],
+ twist:[-9.88,-9.68,-9.23,-8.26,-6.5,-3.47,.54,4.11,6.59,8.55,9.95,10.5,10.7,10.68,9.88,8.61,7.31,5.05,1.29,-2.74,-5.83,-8.05,-9.62,-10.3,-10.19]};
+function curve(name,p){const a=curves[name],n=a.length,x=mod(p)*n,i=Math.floor(x),t=x-i,at=j=>a[(j+n)%n],A=at(i-1),B=at(i),C=at(i+1),D=at(i+2);return .5*((2*B)+(-A+C)*t+(2*A-5*B+4*C-D)*t*t+(-A+3*B-3*C+D)*t*t*t)}
+const ST=.3602;
+function legData(p,ex,refined=false){
+ p=mod(p);let thigh=curve('hip',p)-curve('tilt',p)-6,flex=curve('knee',p),ank=curve('ankle',p);
+ if(ex){thigh=thigh*1.22-4-8*pulse(p,.36,.16);flex=clamp(flex+10*pulse(p,.68,.20)-4*pulse(p,.36,.12),7,130)}
+ if(refined){const reach=pulse(p,.94,.16);thigh+=10*reach;flex-=5*reach;}
+ const a=thigh*R,b=(thigh-flex)*R, pitch=-(thigh-flex+ank)*R;
+ const k=pt([0,0],42,a),f=pt(k,42,b),shoeAngle=clamp(pitch,-.6,1.0);
+ // A short broad sole on the compact character; heel/toe pivot selected by angle.
+ const pivot=shoeAngle>0?23:-9,sole=[f[0]+pivot*Math.cos(shoeAngle)-10*Math.sin(shoeAngle),f[1]+pivot*Math.sin(shoeAngle)+10*Math.cos(shoeAngle)];
+ return {k,f,sole,a:shoeAngle,pivot,contact:p<ST};
+}
+function measuredPose(p,ex,smoothed=false,refined=false){p=mod(p);const ph=mod(p*2)/2,legs=[legData(p,ex,refined),legData(p+.5,ex,refined)];
+ const lowest=Math.max(...legs.map(l=>l.sole[1]));
+ // Match the measured pelvis trajectory to the planted sole; use a smooth flight arc above the floor.
+ let h;if(ph<ST){h=ground-legs.find(l=>l.contact).sole[1]}else{
+ const u=(ph-ST)/(.5-ST),a=ground-legData(ST,ex).sole[1],b=ground-legData(0,ex).sole[1];
+ h=mix(a,b,ease(u))-(ex?13:8)*Math.sin(Math.PI*u);
+ }
+ // Prevent the airborne shoe crossing the floor, including at the transition.
+ h=Math.min(h,ground-lowest);
+ if(smoothed)h=refined?stableHip(p):smoothHeight(p);
+ const hip=[0,h],lean=(ex?20:10)+(curve('thorax',p)+curve('thorax',p+.5))/2-11;
+ const sh=[60*Math.sin(lean*R),h-60*Math.cos(lean*R)],head=[sh[0]+12+(ex?1.8:1)*curve('head',p),sh[1]-43];
+ const body={hip,sh,head,limbs:[]};
+ for(let i=0;i<2;i++){const f=mod(p+i*.5),L=legs[i],tw=curve('twist',f),root=[sh[0]+tw*.20,sh[1]+(i?-1:1)],u=curve('arm',f),v=curve('flex',f);
+ // B plays the measured arm curves. C retains much of the approved v6 arm drive while keeping recorded flexion timing.
+ const shoulder=(ex?mix(u,-12-66*Math.cos(T*(f+.04)),.68):u)*R,elbow=(ex?mix(v,86-13*Math.cos(T*(f+.025))+3*Math.sin(T*f),.35):v)*R;
+ const el=pt(root,29,shoulder),hand=pt(el,26,shoulder+elbow);
+ let fpos=[L.f[0],L.f[1]+h],kpos=[L.k[0],L.k[1]+h],shoeX=L.sole[0];
+ if(smoothed){
+  // Use the smoothed pelvis as the root and solve only small foot corrections.
+  // Blend the ground constraint into swing with a raised-cosine contact window.
+  const z=mod(f),release=.055,weight=z<ST?1:z<ST+release?1-ease((z-ST)/release):z>1-release?ease((z-1+release)/release):0;
+  const soleY=L.sole[1]+h;
+  const dy=weight*(ground-soleY);
+  fpos[1]+=dy;
+  if(refined){
+   // Correct only the leg. A continuous, single-wave pelvis is independent of foot constraints.
+   const soleOffset=L.pivot*Math.sin(L.a)+10*Math.cos(L.a);
+   const excess=fpos[1]+soleOffset-ground;
+   if(excess>0)fpos[1]-=excess;
+   // Preserve vertical ground contact when the forward reach approaches full extension.
+   const y=fpos[1]-h,lim=Math.sqrt(Math.max(0,83.97**2-y*y));
+   fpos[0]=clamp(fpos[0],-lim,lim);
+  }
+  // Reach projection: preserve bone lengths, never snap the knee or extend the limb.
+  const dx=fpos[0],yy=fpos[1]-h,d=Math.hypot(dx,yy),m=Math.min(1,83.97/Math.max(d,.001));
+  fpos=[dx*m,h+yy*m];kpos=knee(hip,fpos);
+  shoeX=fpos[0]+L.pivot*Math.cos(L.a)-10*Math.sin(L.a);
+ }
+ body.limbs.push({k:kpos,f:fpos,root,el,hand,contact:L.contact,shoe:{a:L.a,x:shoeX-L.pivot,pivot:L.pivot,contact:L.contact}});
+ }return body;
+}
+// Symmetric periodic Gaussian filtering; preserve average body height and eliminate edge jumps.
+const N=1000;
+function periodicFilter(arr,sigma){const n=arr.length,m=Math.ceil(4*sigma),w=Array.from({length:2*m+1},(_,i)=>Math.exp(-.5*((i-m)/sigma)**2)),sum=w.reduce((a,b)=>a+b,0);return arr.map((_,i)=>w.reduce((a,b,j)=>a+b*arr[(i+j-m+n)%n],0)/sum)}
+const heightC=periodicFilter(Array.from({length:N},(_,i)=>measuredPose(i/N,true).hip[1]),25);
+function smoothHeight(p){const x=mod(p)*N,i=Math.floor(x),t=x-i,at=j=>heightC[(j+N)%N],A=at(i-1),B=at(i),C=at(i+1),D=at(i+2);return .5*(2*B+(-A+C)*t+(2*A-5*B+4*C-D)*t*t+(-A+3*B-3*C+D)*t*t*t)}
+function stableHip(p){return 214+3*Math.cos(2*T*(p-.10))}
+function pose(p,style='action'){return ['recorded','exaggerated','original','v8'].includes(style)?measuredPose(p,style!=='recorded',style==='exaggerated'||style==='v8',style==='exaggerated'):proceduralPose(p,style)}
+// Integrate support-foot displacement in stance and smooth the ground speed in flight.
+function travelTable(ex){const N=1000,arr=[0],dt=1/N;for(let i=0;i<N;i++){const p=(i+.5)*dt,ph=mod(p*2)/2;let dx;
+ if(ph<ST){const a=legData(ph-dt*.5,ex),b=legData(ph+dt*.5,ex),pivot=(a.a+b.a)/2>0?23:-9;const x=L=>L.f[0]+pivot*Math.cos(L.a)-10*Math.sin(L.a);dx=x(a)-x(b)}else{const vel=(f)=>{const a=legData(f-.0001,ex),b=legData(f+.0001,ex),pivot=(a.a+b.a)/2>0?23:-9;const x=L=>L.f[0]+pivot*Math.cos(L.a)-10*Math.sin(L.a);return (x(a)-x(b))/.0002};dx=mix(vel(ST-.001),vel(.001),ease((ph-ST)/(.5-ST)))*dt}
+ arr.push(arr.at(-1)+dx)}return arr}
+const travelB=travelTable(false),travelOriginal=travelTable(true);
+const speedC=periodicFilter(travelOriginal.slice(1).map((v,i)=>v-travelOriginal[i]),35);
+const travelC=[0];for(const v of speedC)travelC.push(travelC.at(-1)+v);
+function distanceAt(time,style){if(style==='action'||style==='previous')return time/period*stride;const arr=style==='recorded'?travelB:style==='original'?travelOriginal:travelC,phase=time/period,n=Math.floor(phase),x=mod(phase)*1000,i=Math.floor(x);return n*arr[1000]+mix(arr[i],arr[i+1],x-i)}
+
+function stroke(points,color,width){g.strokeStyle=color;g.lineWidth=width;g.lineCap='round';g.lineJoin='round';g.beginPath();points.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}
+function oval(x,y,rx,ry,fill,outline=0,rotation=0){g.beginPath();g.ellipse(x,y,rx,ry,rotation,0,T);g.fillStyle=fill;g.fill();if(outline){g.lineWidth=outline;g.strokeStyle='#141419';g.stroke()}}
+function limb(a,b,d,col,w){stroke([a,b,d],'#15161b',w+4);stroke([a,b,d],col,w);const inner=[mix(b[0],d[0],.70),mix(b[1],d[1],.70)],outer=[mix(b[0],d[0],.84),mix(b[1],d[1],.84)];stroke([inner,outer],'#d83039',w-1)}
+function hand(p,col){oval(p[0],p[1],8,8,col,2.5)}
+function leg(P,i,col){let L=P.limbs[i];limb(L.legRoot||P.hip,L.k,L.f,col,15);if(!L.shoe){oval(L.f[0]+6,L.f[1]+4,14,8,col,3);return}
+ g.save();g.translate(...L.f);g.rotate(L.shoe.a);g.scale(1-.42*(P.yaw||0),1);
+ // Broad flat-bottom shoe, a small toe cap and a distinct sole; flat on the line in mid-stance.
+ g.beginPath();g.moveTo(-9,10);g.lineTo(23,10);g.quadraticCurveTo(26,6,21,1);g.quadraticCurveTo(14,-4,6,-3);g.lineTo(3,-8);g.lineTo(-7,-7);g.quadraticCurveTo(-11,0,-9,10);g.closePath();g.fillStyle=col;g.fill();g.lineWidth=2;g.strokeStyle='#15161b';g.stroke();
+ g.beginPath();g.moveTo(-8,7.5);g.lineTo(22,7.5);g.strokeStyle=i?'#555e6c':'#505760';g.lineWidth=2.5;g.stroke();g.restore();}
+function arm(P,i,col){let L=P.limbs[i];limb(L.root,L.el,L.hand,col,13);hand(L.hand,col)}
+function scarf(P,p){const [x,y]=P.sh,q=T*p;g.fillStyle='#d83039';g.strokeStyle='#9e222e';g.lineWidth=1.7;for(let i=0;i<2;i++){let a=Math.sin(q-1+i*.8),b=Math.sin(q-2+i*.8);g.beginPath();g.moveTo(x-7,y-5+i*5);g.bezierCurveTo(x-26,y-21+i*12+5*a,x-63,y-20+i*22+8*b,x-95,y-12+i*25+9*b);g.quadraticCurveTo(x-60,y+11+i*17+5*a,x-42,y+5+i*7);g.quadraticCurveTo(x-21,y+4+i*5,x-6,y+7+i*4);g.closePath();g.fill();g.stroke()}}
+function drawFigure(P,p,style){const near='#292b30',far='#858a95';
+ scarf(P,p);leg(P,1,far);arm(P,1,far);
+ stroke([P.hip,P.sh],'#141519',32+12*(P.yaw||0));stroke([P.hip,P.sh],'#28292e',27+12*(P.yaw||0));
+ leg(P,0,near);arm(P,0,near);oval(P.hip[0],P.hip[1],7,7,'#d83039',2);
+ stroke([[P.sh[0]-12,P.sh[1]-5],[P.sh[0]+15,P.sh[1]-5]],'#d83039',12);
+ const [hx,hy]=P.head;oval(hx,hy,39,39,'#2a2b30',4.5);
+ const yaw=P.yaw||0;g.save();g.translate(hx,hy);g.fillStyle='#fff';g.beginPath();g.moveTo(1-25*yaw,-6);g.quadraticCurveTo(15-24*yaw,3,26-23*yaw,4);g.quadraticCurveTo(13-24*yaw,25,1-25*yaw,-6);g.fill();g.beginPath();g.moveTo(30-18*yaw,3);g.lineTo(36-6*yaw,-6);g.quadraticCurveTo(35-9*yaw,16,30-18*yaw,3);g.fill();g.restore();
+}
+function guides(P,p,style){
+ g.save();g.globalAlpha=.75;for(let i=0;i<2;i++){const color=i?'#8c9ab2':'#d83039',L=P.limbs[i],pts=[];for(let j=0;j<=60;j++){let Q=pose(j/60,style);pts.push(Q.limbs[i].hand)}g.setLineDash([3,5]);stroke(pts,color,1.4);g.setLineDash([]);for(const v of [L.root,L.el,L.hand])oval(v[0],v[1],3,3,'white',1);if(L.contact)oval(L.shoe?L.shoe.x+L.shoe.pivot:L.f[0]+5,ground+2,8,3,color)}g.restore();
+}
+
+// Terrain motions are separate clips using the original v9 renderer and proportions.
+const clips={uphill:{angle:24*R,duration:.86,speed:202},downhill:{angle:-24*R,duration:.75,speed:276},skid:{angle:-31*R,duration:3.6,speed:230},exaggerated:{angle:0,duration:.80,speed:255}};
+function solveLeg(hip,x,y,a,pivot,contact){
+ const dx=x-hip[0],dy=y-hip[1],dist=Math.hypot(dx,dy),m=Math.min(1,83.97/Math.max(dist,.001));
+ // A planted sole retains its vertical location; only horizontal reach is limited.
+ const lim=Math.sqrt(Math.max(0,83.97**2-dy*dy));
+ const f=contact?[hip[0]+clamp(dx,-lim,lim),y]:[hip[0]+dx*m,hip[1]+dy*m];
+ const k=knee(hip,f);
+ return {f,k,contact,shoe:{a,pivot,x:f[0]+pivot*Math.cos(a)-10*Math.sin(a)-pivot,contact}};
+}
+function terrainRun(p,kind){
+ p=mod(p);const up=kind==='uphill',down=kind==='downhill';if(!up&&!down)return pose(p,'exaggerated');
+ const base=pose(p,'exaggerated'),angle=clips[kind].angle;
+ // Body leans relative to world vertical, rather than being bolted at a right angle to the slope.
+ const hip=[up?-5:3,ground-(up?84:86)+3.0*Math.cos(2*T*(p-.10))];
+ const lean=(up?15:-5)*R+angle+(up?3.2:2.2)*R*Math.sin(2*T*p),sh=[hip[0]+60*Math.sin(lean),hip[1]-60*Math.cos(lean)];
+ const head=up?[sh[0]+5*Math.cos(angle)+43*Math.sin(angle)+1.8*curve('head',p),sh[1]+5*Math.sin(angle)-43*Math.cos(angle)]:[sh[0]+12+1.8*curve('head',p),sh[1]-43];const P={hip,sh,head,limbs:[]};
+ for(let i=0;i<2;i++){
+  const ph=mod(p+i*.5),L=base.limbs[i],A=L.shoe.a,pivot=L.shoe.pivot;
+  const sole=L.f[1]+pivot*Math.sin(A)+10*Math.cos(A),clear=Math.max(0,ground-sole);
+  // Uphill: closer stance, pronounced knee recovery. Downhill: long forward reach, lower recovery.
+  const x=hip[0]+(L.f[0]-base.hip[0])*(up?.83:1.06)+(up?2:5);
+  const h=L.contact?0:clear*(up?1.12:.88)+ (up?5:0)*Math.sin(Math.PI*clamp((ph-ST)/(1-ST),0,1))**2;
+  const fY=ground-h-pivot*Math.sin(A)-10*Math.cos(A);
+  const leg=solveLeg(hip,x,fY,A,pivot,L.contact);
+  const root=[sh[0]+(i?-2:2)+curve('twist',ph)*.15,sh[1]+(i?-1:1)];
+  const upper0=Math.atan2(L.el[0]-L.root[0],L.el[1]-L.root[1]),fore0=Math.atan2(L.hand[0]-L.el[0],L.hand[1]-L.el[1]);
+  // Uphill effort is expressed through a broader shoulder drive and a bent elbow, not a stoop.
+  const shoulder=up?(-12*R+1.12*(upper0+12*R))-angle:upper0-9*R-angle;
+  const fore=up?shoulder+(fore0-upper0)+4*R:fore0-12*R-angle;
+  const el=pt(root,29,shoulder),hand=pt(el,26,fore);
+  P.limbs.push({...leg,root,el,hand});
+ }
+ return P;
+}
+function skidPose(p){
+ // Braking skid: keep the figure mostly in profile so it reads as stopping, not posing.
+ p=mod(p);
+ const u=Math.sin(T*p), v=Math.cos(T*p);
+ const yaw=.16; // slight twist only
+ const hip=[-8,ground-58+.45*u];
+ const lean=(-11 + 2.5*u)*R + clips.skid.angle; // lean back into the slope
+ const sh=[hip[0]+60*Math.sin(lean),hip[1]-60*Math.cos(lean)];
+ const head=[sh[0]+4.5,sh[1]-43];
+ const P={hip,sh,head,limbs:[],yaw};
+ // Front foot plants well ahead with the toes slightly up. Rear foot trails and scrapes.
+ const frontRoot=[hip[0]+7,hip[1]+1.5], rearRoot=[hip[0]-8,hip[1]-1.0];
+ const frontX=hip[0]+45+2.5*v, frontY=ground-8.5, frontA=-10*R, frontPivot=2;
+ const rearX=hip[0]-26-3.5*v, rearY=ground-11.5+.7*u, rearA=8*R, rearPivot=0;
+ const frontLeg=solveLeg(frontRoot,frontX,frontY,frontA,frontPivot,true);
+ const rearLeg=solveLeg(rearRoot,rearX,rearY,rearA,rearPivot,true);
+ // Arms spread for balance but stay profile-oriented.
+ const frontShoulder=[sh[0]+13,sh[1]+2], rearShoulder=[sh[0]-12,sh[1]-1];
+ const frontUpper=(40+4*u)*R, frontFore=(66+7*u)*R;
+ const rearUpper=(-72-6*u)*R, rearFore=(-96-8*u)*R;
+ const frontEl=pt(frontShoulder,29,frontUpper), frontHand=pt(frontEl,25,frontFore);
+ const rearEl=pt(rearShoulder,29,rearUpper), rearHand=pt(rearEl,25,rearFore);
+ P.limbs.push({...frontLeg,legRoot:frontRoot,root:frontShoulder,el:frontEl,hand:frontHand});
+ P.limbs.push({...rearLeg,legRoot:rearRoot,root:rearShoulder,el:rearEl,hand:rearHand});
+ return P;
+}
+function blendPose(A,B,w){const v=(a,b)=>a.map((x,i)=>mix(x,b[i],w)),hip=v(A.hip,B.hip),a0=Math.atan2(A.sh[0]-A.hip[0],A.hip[1]-A.sh[1]),b0=Math.atan2(B.sh[0]-B.hip[0],B.hip[1]-B.sh[1]),lean=mix(a0,b0,w),sh=[hip[0]+60*Math.sin(lean),hip[1]-60*Math.cos(lean)],offset=v([A.head[0]-A.sh[0],A.head[1]-A.sh[1]],[B.head[0]-B.sh[0],B.head[1]-B.sh[1]]),head=[sh[0]+offset[0],sh[1]+offset[1]],P={hip,sh,head,limbs:[],yaw:mix(A.yaw||0,B.yaw||0,w)};
+ // Interpolate angles for arms, ankle targets for legs; maintain segment lengths during the blend.
+ const angle=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*w;
+ for(let i=0;i<2;i++){
+  const a=A.limbs[i],b=B.limbs[i],aa=angle(a.shoe.a,b.shoe.a),pivot=mix(a.shoe.pivot,b.shoe.pivot,w),contact=w>=1-1e-9?b.contact:w<=1e-9?a.contact:a.contact&&b.contact;
+  const target=v(a.f,b.f),offset=pivot*Math.sin(aa)+10*Math.cos(aa);target[1]=Math.min(target[1],ground-offset);if(contact)target[1]=ground-offset;
+  const ar=a.legRoot||A.hip,br=b.legRoot||B.hip,legRoot=[hip[0]+mix(ar[0]-A.hip[0],br[0]-B.hip[0],w),hip[1]+mix(ar[1]-A.hip[1],br[1]-B.hip[1],w)],leg=solveLeg(legRoot,...target,aa,pivot,contact),root=[sh[0]+mix(a.root[0]-A.sh[0],b.root[0]-B.sh[0],w),sh[1]+mix(a.root[1]-A.sh[1],b.root[1]-B.sh[1],w)],ua=angle(Math.atan2(a.el[0]-a.root[0],a.el[1]-a.root[1]),Math.atan2(b.el[0]-b.root[0],b.el[1]-b.root[1])),fa=angle(Math.atan2(a.hand[0]-a.el[0],a.hand[1]-a.el[1]),Math.atan2(b.hand[0]-b.el[0],b.hand[1]-b.el[1]));
+  const el=pt(root,29,ua),hand=pt(el,26,fa);P.limbs.push({...leg,legRoot,root,el,hand});
+ }return P;
+}
+function clipPose(p,kind){if(kind!=='skid')return terrainRun(p,kind);
+ p=mod(p);const t=p*3.6,run=terrainRun(p*5,'downhill'),skid=skidPose(p*3);let w=0;
+ if(t>=.72&&t<1.2)w=ease((t-.72)/.48);else if(t>=1.2&&t<2.4)w=1;else if(t>=2.4&&t<3.05)w=1-ease((t-2.4)/.65);
+ return w===0?run:w===1?skid:blendPose(run,skid,w);
+}
+function clipName(kind,p){if(kind==='skid'){const t=p*3.6;return t<.72?'Downhill approach':t<1.2?'Turn sideways / brace':t<2.4?'Sideways braking skid':t<3.05?'Recover balance':'Resume running'}return kind==='uphill'?'Uphill effort':kind==='downhill'?'Downhill run':'Level run · v9'}
+function clipDistance(kind,t){const C=clips[kind];if(kind==='exaggerated')return distanceAt(t,'exaggerated');if(kind!=='skid')return C.speed*t/C.duration;
+ // Periodic speed profile integrated analytically through braking and re-acceleration.
+ const dur=C.duration,cycles=Math.floor(t/dur),x=t-cycles*dur,integral=z=>z*z*z-.5*z*z*z*z;
+ const fast=305,slow=105;
+ function d(u){if(u<.72)return fast*u;let n=fast*.72;if(u<1.2){const z=(u-.72)/.48;return n+.48*(fast*z+(slow-fast)*integral(z))}n+=.48*(fast+(slow-fast)*.5);if(u<2.4)return n+slow*(u-1.2);n+=1.2*slow;if(u<3.05){const z=(u-2.4)/.65;return n+.65*(slow*z+(fast-slow)*integral(z))}return n+.65*(slow+(fast-slow)*.5)+fast*(u-3.05)}return cycles*d(dur)+d(x);
+}
+function panel(x,w,p,kind,seconds){const C=clips[kind];g.save();g.beginPath();g.rect(x,0,w,390);g.clip();g.fillStyle='#fff';g.fillRect(x,0,w,390);g.translate(x+w/2,285);g.rotate(-C.angle);g.translate(0,-ground);
+ const P=clipPose(p,kind);g.fillStyle='#f0f4f7';g.fillRect(-1000,ground,2000,650);stroke([[-1000,ground+1],[1000,ground+1]],'#8698a8',2);
+ const d=clipDistance(kind,seconds);for(let i=-30;i<30;i++){const z=i*44-(d%44);g.fillStyle='#aebcc8';g.fillRect(z,ground+8,15,2)}
+ oval(0,ground+4,48,5,'#dbe2e9');drawFigure(P,p* (kind==='skid'?5:1),kind);
+ if($('guide').checked){for(let i=0;i<2;i++){const L=P.limbs[i],color=i?'#778da4':'#db343d';if(L.contact)oval(L.f[0]+L.shoe.pivot*Math.cos(L.shoe.a)-10*Math.sin(L.shoe.a),ground+2,6,3,color);for(const v of [L.k,L.el,L.f,L.hand])oval(v[0],v[1],3,3,'white',1)}}
+ if(kind==='skid'&&p*3.6>1&&p*3.6<2.65){g.globalAlpha=.5;for(let i=0;i<4;i++){let f=mod(p*8+i*.25);stroke([[-8-f*48,ground-f*12],[-19-f*48,ground-f*12-4]],'#9aa8b6',2)}g.globalAlpha=1}
+ g.restore();g.save();g.fillStyle='#354254';g.font='600 15px system-ui';g.textAlign='center';g.fillText(clipName(kind,p)+(kind==='uphill'?' · +24°':kind==='downhill'?' · −24°':''),x+w/2,29);g.restore();}
+function current(){return $('motion').value==='compare'?'uphill':$('motion').value}
+function render(){const kind=current(),C=clips[kind],p=mod(time/C.duration);g.clearRect(0,0,900,390);if($('motion').value==='compare'){panel(0,450,p,'uphill',p*clips.uphill.duration+Math.floor(time/C.duration)*clips.uphill.duration);panel(450,450,p,'downhill',p*clips.downhill.duration+Math.floor(time/C.duration)*clips.downhill.duration);stroke([[450,12],[450,378]],'#dce2e8',1)}else panel(0,900,p,kind,time);$('seek').value=Math.round(p*1000);$('speedLabel').textContent=Number($('speed').value).toFixed(2)+'×';$('timeLabel').textContent=Math.round(p*100)+'% of clip';$('phaseLabel').textContent=clipName(kind,p);}
+function pause(v){paused=v;$('play').textContent=paused?'Play':'Pause'}
+$('play').onclick=()=>pause(!paused);$('step').onclick=()=>{pause(true);time+=clips[current()].duration/100;render()};$('seek').oninput=()=>{pause(true);time=clips[current()].duration*Number($('seek').value)/1000;render()};$('motion').onchange=()=>{time=0;render()};for(const id of ['guide','speed'])$(id).oninput=render;
+function tick(now){if(last!==null&&!paused)time+=Math.min(now-last,50)/1000*Number($('speed').value);last=now;render();requestAnimationFrame(tick)}
+window.study={clipPose,clips,clipDistance,pose,setPhase(p){pause(true);time=p*clips[current()].duration;render()},setMode(s){$('motion').value=s;time=0;render()}};requestAnimationFrame(tick);
+</script></html>
