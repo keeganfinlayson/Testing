@@ -177,8 +177,8 @@ function retarget(q){
 }
 // Explicit contact adaptation: two rung steps per cycle, matching the measured order
 // of alternating foot lift, loaded rise, release and reach. Not captured hand trajectories.
-const rung=30,wallX=0,top=-180,cycle=1.28;
-function rig(hip,handTargets,footTargets,headOffset=[-15,-42],lean=12,side=[1,1]){
+const rung=30,wallX=0,top=-215,cycle=1.28;
+function rig(hip,handTargets,footTargets,headOffset=[-25,-37],lean=12,side=[-1,-1]){
  const sh=add(hip,[60*Math.sin(lean*R),-60*Math.cos(lean*R)]),head=add(sh,headOffset),P={hip,sh,head,limbs:[]},errors=[];
  for(let i=0;i<2;i++){const root=add(sh,[i?-2:2,i?-1:1]),arm=ik(root,handTargets[i],29,26,i?-1:1),leg=ik(hip,footTargets[i],42,42,side[i]);P.limbs.push({root,el:arm.mid,hand:arm.end,k:leg.mid,f:leg.end,contact:true,shoe:{a:0,pivot:23}});errors.push(arm.error,leg.error)}
  return {P,errors};
@@ -195,14 +195,16 @@ function ladder(t){
 }
 // Independent authored knee-first exit. Keep hands on the top until the lead knee bears weight.
 const exitKeys=[
- [0,[-49,-120],[[-8,-223],[-8,-193]],[[-26,-82],[-26,-52]],12,[-15,-42],'Last ladder stance'],
- [.22,[-43,-137],[[8,-188],[19,-188]],[[-29,-82],[-26,-112]],20,[-15,-42],'Grip the top edge'],
- [.48,[-28,-159],[[12,-188],[30,-188]],[[-22,-128],[-20,-102]],35,[-12,-42],'Pull shoulders above edge'],
- [.76,[-8,-194],[[20,-188],[49,-188]],[[37,-160],[-28,-130]],63,[9,-43],'Lead knee onto top'],
- [1.00,[19,-210],[[35,-188],[65,-188]],[[55,-191],[-18,-155]],70,[12,-43],'Transfer weight onto lead knee'],
- [1.25,[49,-216],[[55,-188],[83,-188]],[[73,-190],[14,-191]],73,[12,-43],'Bring trailing leg over'],
- [1.51,[76,-240],[[96,-217],[51,-215]],[[100,-190],[54,-190]],27,[12,-43],'Feet underneath pelvis'],
- [1.85,[101,-263],[[118,-273],[80,-272]],[[120,-190],[85,-190]],7,[12,-43],'Stand upright']
+ [0,[-49,-120],[[-8,-223],[-8,-193]],[[-26,-82],[-26,-52]],12,[-25,-37],'Last ladder stance'],
+ [.25,[-45,-135],[[0,-223],[8,-223]],[[-26,-82],[-26,-112]],18,[-25,-37],'Grip top edge'],
+ [.55,[-45,-161],[[0,-223],[8,-223]],[[-31,-112],[-28,-102]],30,[-25,-37],'Pull shoulders above edge'],
+ [.83,[-47,-195],[[0,-223],[8,-223]],[[-40,-150],[-32,-120]],45,[-25,-37],'Draw lead knee upward'],
+ [1.05,[-43,-257],[[0,-223],[8,-223]],[[-55,-234],[-28,-178]],80,[-15,-42],'Lift leading knee above the edge'],
+ [1.25,[-20,-248.66],[[0,-223],[8,-223]],[[-28,-224],[-29,-170]],80,[12,-43],'Lead knee contacts platform'],
+ [1.53,[2,-263],[[32,-223],[48,-223]],[[-26,-224],[-25,-190]],88,[12,-43],'Weight on lead knee; rear foot still behind'],
+ [1.85,[36,-265],[[75,-223],[94,-223]],[[42,-225],[12,-225]],88,[12,-43],'Bring trailing foot onto platform'],
+ [2.20,[70,-272],[[100,-283],[70,-283]],[[90,-225],[48,-225]],25,[12,-43],'Stand from crouch'],
+ [2.55,[101,-300],[[118,-316],[85,-316]],[[120,-225],[85,-225]],7,[12,-43],'Stand upright']
 ];
 function exit(t){let j=1;while(j<exitKeys.length-1&&t>exitKeys[j][0])j++;const a=exitKeys[j-1],b=exitKeys[j],u=ease(clamp((t-a[0])/(b[0]-a[0]),0,1));const hip=lerp(a[1],b[1],u),hands=a[2].map((p,i)=>lerp(p,b[2][i],u)),feet=a[3].map((p,i)=>lerp(p,b[3][i],u));const Q=rig(hip,hands,feet,lerp(a[5],b[5],u),mix(a[4],b[4],u));return {...Q,targets:{hands,feet},label:a[6]}}
 function rawHuman(q,scaleFactor){const pairs=[[0,1],[1,2],[1,3],[3,4],[4,5],[0,6],[6,7],[7,8],[8,9],[1,10],[10,11],[11,12],[0,13],[13,14],[14,15],[15,16]];for(const [a,b] of pairs)stroke([scale(sub(q[a],q[0]),scaleFactor),scale(sub(q[b],q[0]),scaleFactor)],'#48586b',3);for(const p of q)oval(...scale(sub(p,q[0]),scaleFactor),3,3,'#75899a');const head=scale(sub(q[2],q[0]),scaleFactor);oval(head[0],head[1]-8,10,13,'#a1b1c0')}
@@ -215,16 +217,16 @@ function panel(t,kind){
   g.font='600 16px system-ui';g.fillStyle='#40546b';g.textAlign='center';g.fillText('Recorded human skeleton',225,30);g.fillText('Fixed-length v9 retarget',675,30);return 'CMU 13_33 · source motion '+(1.8+t).toFixed(2)+' s';
  }
  const Q=kind==='climb'?ladder(t):exit(t),P=Q.P;
- g.save();g.translate(450,kind==='climb'?325:420);g.scale(1.12,1.12);
- const topY=kind==='climb'?-245:top;
+ g.save();g.translate(450,kind==='climb'?325:465);g.scale(1.12,1.12);
+ const topY=top;
  // Graph line, rung ticks only for reference. The actual math graph remains a line.
- stroke([[0,topY],[0,100]],'#6b4bb3',3);for(let j=-8;j<=4;j++)if(j*rung>=topY){stroke([[-14,j*rung+7],[5,j*rung+7]],'#b1a3cc',2)}
+ stroke([[0,topY],[0,100]],'#6b4bb3',3);for(let j=-8;j<=4;j++)if(j*rung>=topY){stroke([[-14,j*rung+18],[5,j*rung+7]],'#b1a3cc',2)}
  if(kind==='crest')stroke([[0,top],[300,top]],'#6b4bb3',3);
  drawFigure(P,t/cycle,'exaggerated');
  if($('guide').checked){for(const v of Q.targets.hands)oval(v[0],v[1],4,4,'#3c9d78');for(const v of Q.targets.feet)oval(v[0],v[1],4,4,'#3687cc');for(const L of P.limbs){for(const v of [L.el,L.k,L.hand,L.f])oval(v[0],v[1],3,3,'white',1)}}
  g.restore();g.fillStyle='#354254';g.font='600 16px system-ui';g.textAlign='center';g.fillText(Q.label,450,29);return Q.label+' · maximum target discrepancy '+Math.max(...Q.errors).toFixed(1)+' px';
 }
-const durations={capture:4.2,climb:4*cycle,crest:1.85};
+const durations={capture:4.2,climb:4*cycle,crest:2.55};
 function render(){const k=$('motion').value,d=durations[k],p=mod(time/d),t=p*d;const label=panel(t,k);$('seek').value=Math.round(p*1000);$('phaseLabel').textContent=label;$('timeLabel').textContent=Math.round(p*100)+'% of clip';$('speedLabel').textContent=Number($('speed').value).toFixed(2)+'×'}
 function pause(v){paused=v;$('play').textContent=v?'Play':'Pause'}
 $('play').onclick=()=>pause(!paused);$('step').onclick=()=>{pause(true);time+=1/30;render()};$('seek').oninput=()=>{pause(true);time=Number($('seek').value)/1000*durations[$('motion').value];render()};$('motion').onchange=()=>{time=0;render()};$('guide').oninput=render;$('speed').oninput=render;
