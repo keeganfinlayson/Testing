@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arena runner — climbing reference laboratory v3</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arena runner — climbing reference laboratory v3.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf1f5;color:#202b38;font:15px system-ui,sans-serif}main{max-width:950px;margin:26px auto;padding:0 16px}h1{font-size:24px;letter-spacing:-.6px;margin:0}header p{color:#5d6b7a;margin:6px 0 18px}.stage{background:white;border:1px solid #cbd4df;border-radius:14px;overflow:hidden}canvas{width:100%;display:block} .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-top:1px solid #e4e8ef}button,select{font:inherit;background:white;border:1px solid #b6c3d0;color:#233044;border-radius:7px;padding:8px 12px;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7ea8ec}input[type=range]{accent-color:#cb343c;vertical-align:middle}label{display:flex;gap:7px;align-items:center}#seek{width:100%}.timeline{padding:0 16px 16px}.meta{display:flex;justify-content:space-between;font-size:12px;color:#5d6b7a;font-variant-numeric:tabular-nums}.hint{font-size:13px;color:#5d6b7a;line-height:1.5}.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-1px}.near{background:#292b30}.far{background:#858a95}.wrap{background:#dc353d}footer{font-size:12px;line-height:1.55;color:#697583;margin-top:18px}a{color:#355f91}@media(max-width:550px){main{margin:15px auto}h1{font-size:20px}.controls{gap:10px}}
-</style><main><header><h1>Arena runner · Climbing reference laboratory v3</h1><p>CMU recorded source versus graph-contact adaptations · fixed v9 dimensions</p></header><div class="stage"><canvas id="view" width="900" height="500" aria-label="Animated compact arena stick figure running"></canvas><div class="controls"><button id="play">Pause</button><button id="step">Next frame</button><label>Speed <input id="speed" type="range" min="0.15" max="1.5" step="0.05" value="1"><span id="speedLabel">1.00×</span></label><label>Motion <select id="motion"><option value="capture">CMU 13_33 — measured comparison</option><option value="climb">Overhead ladder reach — adaptation</option><option value="crest">Knee-first exit — adaptation</option></select></label><label><input id="guide" type="checkbox"> Motion guides</label></div><div class="timeline"><input id="seek" aria-label="Clip phase" type="range" min="0" max="1000" value="0"><div class="meta"><span id="phaseLabel">Near foot contact</span><span id="timeLabel">0% of clip</span></div></div></div><p class="hint">Compare the actual recording with the unchanged v9 limb dimensions. Switch to the authored ladder and exit adaptations. Motion guides show requested contact targets; the label reports any reach discrepancy. A nonzero discrepancy is a visible contact defect, not a successful grip.</p><footer>Data obtained from <a href="https://mocap.cs.cmu.edu/">mocap.cs.cmu.edu</a>. The database was created with funding from NSF EIA-0196217. BVH mirror: <a href="https://github.com/una-dinosauria/cmu-mocap/blob/master/data/013/13_33.bvh">13_33</a>. Original motion data cannot be resold even in converted form. Raw source is sampled at 30 Hz and projected into the sagittal plane. The contact adaptations are authored, not captured. The top transition is a proposed reconstruction; not extracted from Prince of Persia footage. V9 arms are short relative to the oversized head: a grip can approach the forehead, but cannot reach over the crown without altering proportions.</footer></main>
+</style><main><header><h1>Arena runner · Climbing reference laboratory v3.1</h1><p>CMU recorded source versus graph-contact adaptations · fixed v9 dimensions</p></header><div class="stage"><canvas id="view" width="900" height="500" aria-label="Climbing animation comparison"></canvas><div class="controls"><button id="play">Pause</button><button id="restart">Restart</button><button id="prev">Previous frame</button><button id="step">Next frame</button><label><input id="loop" type="checkbox" checked> Loop</label><label>Speed <input id="speed" type="range" min="0.15" max="1.5" step="0.05" value="1"><span id="speedLabel">1.00×</span></label><label>Motion <select id="motion"><option value="capture">CMU 13_33 — measured comparison</option><option value="climb" selected>Overhead ladder reach — adaptation</option><option value="crest">Knee-first exit — adaptation</option></select></label><label><input id="guide" type="checkbox"> Motion guides</label></div><div class="timeline"><input id="seek" aria-label="Clip phase" type="range" min="0" max="1000" value="0"><div class="meta"><span id="phaseLabel">Loading climbing study…</span><span id="timeLabel">0.00 s</span></div></div></div><p class="hint">Compare the actual recording with the unchanged v9 limb dimensions. Switch to the authored ladder and exit adaptations. Motion guides show requested contact targets; the label reports any reach discrepancy. A nonzero discrepancy is a visible contact defect, not a successful grip.</p><footer>Data obtained from <a href="https://mocap.cs.cmu.edu/">mocap.cs.cmu.edu</a>. The database was created with funding from NSF EIA-0196217. BVH mirror: <a href="https://github.com/una-dinosauria/cmu-mocap/blob/master/data/013/13_33.bvh">13_33</a>. Original motion data cannot be resold even in converted form. Raw source is sampled at 30 Hz and projected into the sagittal plane. The contact adaptations are authored, not captured. The top transition is a proposed reconstruction; not extracted from Prince of Persia footage. V9 arms are short relative to the oversized head: a grip can approach the forehead, but cannot reach over the crown without altering proportions.</footer></main>
 <script>
 'use strict';
 const $=x=>document.getElementById(x), c=$('view'),g=c.getContext('2d'),T=2*Math.PI,R=Math.PI/180,period=.80,duty=.34,stride=240,span=stride*duty/2,ground=304;
@@ -208,6 +208,22 @@ const exitKeys=[
 ];
 function exit(t){let j=1;while(j<exitKeys.length-1&&t>exitKeys[j][0])j++;const a=exitKeys[j-1],b=exitKeys[j],u=ease(clamp((t-a[0])/(b[0]-a[0]),0,1));const hip=lerp(a[1],b[1],u),hands=a[2].map((p,i)=>lerp(p,b[2][i],u)),feet=a[3].map((p,i)=>lerp(p,b[3][i],u));const Q=rig(hip,hands,feet,lerp(a[5],b[5],u),mix(a[4],b[4],u));return {...Q,targets:{hands,feet},label:a[6]}}
 function rawHuman(q,scaleFactor){const pairs=[[0,1],[1,2],[1,3],[3,4],[4,5],[0,6],[6,7],[7,8],[8,9],[1,10],[10,11],[11,12],[0,13],[13,14],[14,15],[15,16]];for(const [a,b] of pairs)stroke([scale(sub(q[a],q[0]),scaleFactor),scale(sub(q[b],q[0]),scaleFactor)],'#48586b',3);for(const p of q)oval(...scale(sub(p,q[0]),scaleFactor),3,3,'#75899a');const head=scale(sub(q[2],q[0]),scaleFactor);oval(head[0],head[1]-8,10,13,'#a1b1c0')}
+// Fit the complete clip, not each frame. The camera remains stationary during playback.
+const viewHeight=500,viewTop=52,viewBottom=475;
+function poseBounds(P){
+ const pts=[P.hip,P.sh,...P.limbs.flatMap(l=>[l.k,l.f,l.root,l.el,l.hand])];
+ return {min:Math.min(P.head[1]-42,...pts.map(p=>p[1]-26),P.sh[1]-37),max:Math.max(P.head[1]+42,...pts.map(p=>p[1]+26),P.sh[1]+45)};
+}
+function fitClip(kind){
+ let min=Infinity,max=-Infinity;
+ for(let i=0;i<=600;i++){
+  const t=(kind==='climb'?4*cycle:2.55)*i/600,P=(kind==='climb'?ladder(t):exit(t)).P,b=poseBounds(P);
+  min=Math.min(min,b.min);max=Math.max(max,b.max);
+ }
+ const k=Math.min(1.12,(viewBottom-viewTop)/(max-min));
+ return {k,y:(viewTop+viewBottom-k*(min+max))/2,min,max};
+}
+const framing={climb:fitClip('climb'),crest:fitClip('crest')};
 function panel(t,kind){
  g.clearRect(0,0,900,500);g.fillStyle='#fff';g.fillRect(0,0,900,500);
  if(kind==='capture'){
@@ -217,19 +233,41 @@ function panel(t,kind){
   g.font='600 16px system-ui';g.fillStyle='#40546b';g.textAlign='center';g.fillText('Recorded human skeleton',225,30);g.fillText('Fixed-length v9 retarget',675,30);return 'CMU 13_33 · source motion '+(1.8+t).toFixed(2)+' s';
  }
  const Q=kind==='climb'?ladder(t):exit(t),P=Q.P;
- g.save();g.translate(450,kind==='climb'?325:465);g.scale(1.12,1.12);
- const topY=top;
+ const F=framing[kind];g.save();g.translate(450,F.y);g.scale(F.k,F.k);
+ const topY=kind==='climb'?top-rung:top;
  // Graph line, rung ticks only for reference. The actual math graph remains a line.
- stroke([[0,topY],[0,100]],'#6b4bb3',3);for(let j=-8;j<=4;j++)if(j*rung>=topY){stroke([[-14,j*rung+18],[5,j*rung+7]],'#b1a3cc',2)}
+ stroke([[0,topY],[0,100]],'#6b4bb3',3);for(let j=-10;j<=3;j++){const y=j*rung+18;if(y>=topY&&y<=100)stroke([[-35,y],[5,y]],'#b1a3cc',2)}
  if(kind==='crest')stroke([[0,top],[300,top]],'#6b4bb3',3);
  drawFigure(P,t/cycle,'exaggerated');
  if($('guide').checked){for(const v of Q.targets.hands)oval(v[0],v[1],4,4,'#3c9d78');for(const v of Q.targets.feet)oval(v[0],v[1],4,4,'#3687cc');for(const L of P.limbs){for(const v of [L.el,L.k,L.hand,L.f])oval(v[0],v[1],3,3,'white',1)}}
  g.restore();g.fillStyle='#354254';g.font='600 16px system-ui';g.textAlign='center';g.fillText(Q.label,450,29);return Q.label+' · maximum target discrepancy '+Math.max(...Q.errors).toFixed(1)+' px';
 }
 const durations={capture:4.2,climb:4*cycle,crest:2.55};
-function render(){const k=$('motion').value,d=durations[k],p=mod(time/d),t=p*d;const label=panel(t,k);$('seek').value=Math.round(p*1000);$('phaseLabel').textContent=label;$('timeLabel').textContent=Math.round(p*100)+'% of clip';$('speedLabel').textContent=Number($('speed').value).toFixed(2)+'×'}
+function current(){return $('motion').value in durations?$('motion').value:'climb'}
+function render(){
+ const k=current(),d=durations[k];time=clamp(time,0,d);const p=time/d;
+ const label=panel(time,k);
+ $('seek').value=Math.round(p*1000);$('phaseLabel').textContent=label;
+ $('timeLabel').textContent=time.toFixed(2)+' / '+d.toFixed(2)+' s · '+Math.round(p*100)+'%';
+ $('speedLabel').textContent=Number($('speed').value).toFixed(2)+'×';
+}
 function pause(v){paused=v;$('play').textContent=v?'Play':'Pause'}
-$('play').onclick=()=>pause(!paused);$('step').onclick=()=>{pause(true);time+=1/30;render()};$('seek').oninput=()=>{pause(true);time=Number($('seek').value)/1000*durations[$('motion').value];render()};$('motion').onchange=()=>{time=0;render()};$('guide').oninput=render;$('speed').oninput=render;
-function tick(now){if(last!==null&&!paused)time+=Math.min(now-last,50)/1000*Number($('speed').value);last=now;render();requestAnimationFrame(tick)}
-window.study={recorded,retarget,ladder,exit,durations};requestAnimationFrame(tick);
+function reset(){time=0;last=null;render()}
+$('play').onclick=()=>{if(paused&&time>=durations[current()])reset();pause(!paused)};
+$('restart').onclick=()=>{reset();pause(false)};
+function stepBy(n){pause(true);time=clamp(time+n/30,0,durations[current()]);render()}
+$('prev').onclick=()=>stepBy(-1);$('step').onclick=()=>stepBy(1);
+$('seek').oninput=()=>{pause(true);time=Number($('seek').value)/1000*durations[current()];render()};
+$('motion').onchange=()=>{reset();pause(false)};
+$('guide').onchange=render;$('speed').oninput=render;
+function tick(now){
+ if(last!==null&&!paused){
+  time+=Math.min(Math.max(now-last,0),50)/1000*Number($('speed').value);
+  const d=durations[current()];
+  if(time>=d){if($('loop').checked)time=0;else{time=d;pause(true)}}
+ }
+ last=now;render();requestAnimationFrame(tick);
+}
+window.study={recorded,retarget,ladder,exit,durations,framing,setMode(k){if(!(k in durations))throw Error('Unknown mode');$('motion').value=k;reset();pause(true)},setPhase(p){pause(true);time=clamp(p,0,1)*durations[current()];render()}};
+render();requestAnimationFrame(tick);
 </script></html>
