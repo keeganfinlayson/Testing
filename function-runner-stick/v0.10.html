@@ -196,7 +196,7 @@ function stageClimbs(result){
    const hit=cs[i],prev=out.at(-1),next=cs[i+2];
    if(["run","downhill","slide","struggle"].includes(prev.type)&&next?.type==="climb"){
     const incoming=prev.ang,wall=next.ang,corner=hit.a;
-    let remaining=Math.max(.12,-wallHitPose(incoming,wall,0).s/105);
+    let remaining=Math.max(.12,-wallHitPose(incoming,wall,0).s/105+.30);
     while(out.length&&remaining>1e-8){
      const c=out.at(-1);if(!["run","downhill","slide","struggle"].includes(c.type)||Math.abs(c.ang-incoming)>.22||!(c.len>0))break;
      if(c.len<=remaining+1e-8){remaining-=c.len;out.pop()}
@@ -1237,10 +1237,18 @@ function collisionPose(q){
  const c=q.clip,k=105/(script?.scale||1),C=c.impactAnchor,anchor=[(C.x-q.x)*k,-(C.y-q.y)*k];
  return shiftMotion(normalized(wallHitPose(c.ang,c.wallAngle,q.u).P,[0,0],0,q.t/.8),anchor);
 }
-function clearIncoming(M,q,corner,incoming){
+function clearIncoming(M,q,corner,incoming,wall=null){
  const k=105/(script?.scale||1),C=[(corner.x-q.x)*k,-(corner.y-q.y)*k],D=[Math.cos(incoming),-Math.sin(incoming)],U=[D[1],-D[0]];let min=0;
  for(const l of M.P.limbs)for(const v of [[-9,10],[23,10],[-9,-7],[23,-7]]){const p=madd(l.f,mrot(v,l.shoe.a));if(dot2(msub(p,C),D)<0)min=Math.min(min,dot2(msub(p,C),U))}
- return min<0?shiftMotion(M,mul2(U,-min)):M;
+ if(min>=0)return M;
+ const V=wall===null?U:[Math.cos(wall),-Math.sin(wall)],den=dot2(V,U);
+ return shiftMotion(M,mul2(den>.05?V:U,-min/(den>.05?den:1)));
+}
+// Resolve head contact along the descending surface, never by sinking below it.
+function clearWallHead(M,q,corner,incoming,wall,margin=0){
+ const k=105/(script?.scale||1),C=[(corner.x-q.x)*k,-(corner.y-q.y)*k],D=[Math.cos(incoming),-Math.sin(incoming)],N=[-Math.sin(wall),-Math.cos(wall)];
+ const gap=dot2(msub(M.P.head,C),N)-41.25,den=-dot2(D,N);
+ return gap<margin&&den>.05?shiftMotion(M,mul2(D,-(margin-gap)/den)):M;
 }
 function motionCore(q){
  const c=q.clip,u=q.u,a=motionAngle(q),ph=stridePhase(q),time=q.t,beat=Math.max(.001,c.beatEnd-c.beatStart),z=clamp((time-c.beatStart)/beat,0,1),base=()=>normalized(ArenaBase.pose(ph,"exaggerated"),[0,-ArenaBase.ground],0,ph);
@@ -1345,11 +1353,19 @@ function mappedMotion(q){
  if(q.type==="climb"&&c.previousBeat==="wallImpact"&&after<.44){
   const prev=beatEndSample(q);if(prev){const k=105/(script?.scale||1),offset=[(prev.x-q.x)*k,-(prev.y-q.y)*k];P=blendMotion(shiftMotion(motionCore(prev),offset),P,msmooth(after/.44))}
  }
- if(q.type==="climb"&&c.impactAnchor)P=clearIncoming(P,q,c.impactAnchor,c.impactIncoming);
+ if(q.type==="climb"&&c.impactAnchor){
+  P=clearIncoming(P,q,c.impactAnchor,c.impactIncoming,c.ang);
+  if(after<.44)P=clearWallHead(P,q,c.impactAnchor,c.impactIncoming,c.ang);
+ }
  const blendTime=c.pointTransfer?Math.min(.075,c.d*.55):c.previousBeat==="crest"?.22:q.type==="climb"?.22:.15;
  if(c.previousBeat&&!matchedJumpBoundary&&after<blendTime&&q.type!=="fall"&&q.type!=="faceplant"&&q.type!=="crest"&&q.type!=="wallImpact"&&c.previousBeat!=="wallImpact"){
   const previous=beatEndSample(q);
   if(previous)P=blendMotion(motionCore(previous),P,msmooth(after/blendTime));
+ }
+ if(q.type==="wallImpact")P=clearWallHead(P,q,c.impactAnchor,c.ang,c.wallAngle,0);
+ if(motionTypes.has(q.type)&&c.nextBeat==="wallImpact"&&before<.8){
+  const hit=script.clips.find(v=>v.type==="wallImpact"&&Math.abs(v.t-c.beatEnd)<1e-6);
+  if(hit)P=clearWallHead(P,q,hit.impactAnchor,hit.ang,hit.wallAngle,3);
  }
  return P;
 }
